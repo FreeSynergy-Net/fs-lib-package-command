@@ -1,7 +1,18 @@
 # fs-lib-package-command
 
-What a package command of the FreeSynergy os contract means, and the rules that hold around it.
+What a package command of the os contract (`fs_interfaces::object::os`) means, and the rules that hold around it. Every package format uses it; it knows no format, starts no program and touches no file.
+
+A format implements `Packages` and hands its commands to `run` (`serves` says which keys these are).
+
+- **The door:** record = package name; `version`, `digest`, `source` and nothing else, each at most once; `source` at most 2048 bytes without control characters. The bytes come from the `Stage`: the proof must be for the asked hash and the bytes are measured against it.
+- **The way back** (`package.restore`): a system that already is as asked (that version, or nothing and none asked) stays as it is. Only a way back that would change something needs the fact, what the last switch replaced; anything else is `not-restored`. Either way the fact is used up.
+- **System packages** (`Native` over `SystemFormat` and `Prepared`): the file must hold the named package and version before it is installed (`not-the-named-package`), the system must be at that version after a run that said it went well (`not-as-asked`), only an installed name is removed, and no downgrade is ever made.
+- **Feature `fake`:** `fake::conformance` is the run every format makes against its own `Packages` object; `fake::Shelf` is a stage that vouches for any bytes. Test equipment only.
+
+Not here: formats, program starts, files, whether an object fits a host, catalog or signature decisions, the package lock.
+
+Known limit: only the upstream version is compared, not an rpm release or a deb revision.
 
 Not released and not published.
 
-Licence: MIT OR Apache-2.0. Claude (Anthropic) helped write this code.
+Pattern: Command and Template Method. Licence: MIT OR Apache-2.0. Claude (Anthropic) helped write this code.

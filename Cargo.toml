@@ -1,0 +1,28 @@
+[package]
+name = "fs-lib-package-command"
+description = "FreeSynergy library: what a package command of the os contract means and the rules around it (door, proof, way back, file is what was asked)"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-lib-package-command"
+rust-version = "1.89"
+publish = false
+
+[features]
+# Test equipment: the conformance run for every format and a stage that vouches for any bytes. Off by default.
+fake = []
+
+[dependencies]
+# The contract crates, pinned to main of fs-kernel-interfaces (all at the same rev: one copy of each in the graph).
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8" }
+fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8" }
+fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8" }
+sha2 = "0.10"
+
+[dev-dependencies]
+# The crate itself with the test equipment, so `cargo test` always runs the conformance rules.
+fs-lib-package-command = { path = ".", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8", features = ["fake"] }
+# for the stamp of a test command (same pin as fs-interfaces)
+fs-types = { version = "0.1", registry = "freesynergy" }

@@ -1,0 +1,110 @@
+//! Pattern: Facade - ONE object under test as the rules see it ([`Run`]): they send commands and look at what is left.
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Command};
+use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_signing::Stage;
+
+use super::Subject;
+use crate::functions::apply;
+use crate::{Order, Packages, State};
+
+/// Counts the ways back that really reach the object.
+struct Spy<'a> {
+    of: &'a dyn Packages,
+    went_back: &'a AtomicUsize,
+}
+
+impl Packages for Spy<'_> {
+    fn stage(&self) -> &dyn Stage {
+        self.of.stage()
+    }
+    fn state(&self, name: &PackageName) -> Result<State, Refusal> {
+        self.of.state(name)
+    }
+    fn place(&self, order: &Order<'_>) -> Result<(), Refusal> {
+        self.of.place(order)
+    }
+    fn go_back(&self, name: &PackageName, to: &State) -> Result<(), Refusal> {
+        self.went_back.fetch_add(1, Ordering::SeqCst);
+        self.of.go_back(name, to)
+    }
+    fn settle(&self, name: &PackageName, version: Version) -> Result<(), Refusal> {
+        self.of.settle(name, version)
+    }
+    fn remove(&self, name: &PackageName) -> Result<(), Refusal> {
+        self.of.remove(name)
+    }
+    fn replaced(&self, name: &PackageName) -> Option<State> {
+        self.of.replaced(name)
+    }
+    fn keep(&self, name: &PackageName, fact: Option<State>) -> Result<(), Refusal> {
+        self.of.keep(name, fact)
+    }
+}
+
+pub(super) const ONE: Version = Version::new(1, 0, 0);
+pub(super) const TWO: Version = Version::new(2, 0, 0);
+pub(super) const OTHER: Version = Version::new(0, 9, 0);
+
+pub(super) fn there(version: Version) -> State {
+    State::Present(Some(version))
+}
+
+pub(super) struct Run {
+    pub(super) subject: Box<dyn Subject>,
+    pub(super) name: PackageName,
+    went_back: AtomicUsize,
+}
+
+impl Run {
+    pub(super) fn new(subject: Box<dyn Subject>) -> Self {
+        Self {
+            subject,
+            name: PackageName::new("sample").expect("a plain name"),
+            went_back: AtomicUsize::new(0),
+        }
+    }
+
+    pub(super) fn send(&self, key: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
+        let mut command = Command::new("Package", "Update", key).on(self.name.as_str());
+        for (path, text) in args {
+            command = command.arg(path, text);
+        }
+        let spy = Spy {
+            of: self.subject.packages(),
+            went_back: &self.went_back,
+        };
+        apply(&spy, &command)
+    }
+
+    pub(super) fn place(&self, version: Version) -> bool {
+        let digest = self.subject.offer(&self.name, version);
+        let version = version.to_string();
+        let args = [
+            (ARG_VERSION, version.as_str()),
+            (ARG_DIGEST, digest.as_str()),
+        ];
+        self.send("package.update", &args).is_ok()
+    }
+
+    pub(super) fn restore(&self, previous: Option<Version>) -> bool {
+        let text = previous.map(|v| v.to_string());
+        let args: Vec<_> = text.iter().map(|v| (ARG_VERSION, v.as_str())).collect();
+        self.send("package.restore", &args).is_ok()
+    }
+
+    pub(super) fn is(&self, state: &State) -> bool {
+        self.subject.packages().state(&self.name).as_ref() == Ok(state)
+    }
+
+    pub(super) fn fact(&self) -> Option<State> {
+        self.subject.packages().replaced(&self.name)
+    }
+
+    pub(super) fn went_back(&self) -> usize {
+        self.went_back.load(Ordering::SeqCst)
+    }
+}
