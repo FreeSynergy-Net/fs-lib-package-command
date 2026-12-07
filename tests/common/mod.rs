@@ -14,6 +14,7 @@ use fs_types::Utc;
 
 /// What the pretended system has and does. The bytes of a pretended package are `name|version`.
 #[derive(Default)]
+#[allow(clippy::struct_excessive_bools)] // switches of a test double, independent of each other
 pub struct World {
     pub installed: Option<Version>,
     /// The next install or removal fails and changes nothing.
