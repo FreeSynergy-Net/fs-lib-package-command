@@ -11,17 +11,17 @@ publish = false
 
 [features]
 # Test equipment: the conformance run for every format and a stage that vouches for any bytes. Off by default.
-fake = []
+fake = ["fs-interfaces/fake"]
 
 [dependencies]
 # The contract crates, pinned to main of fs-kernel-interfaces (all at the same rev: one copy of each in the graph).
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba" }
-fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba" }
-fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba", features = ["measure"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031" }
+fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031" }
+fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031", features = ["measure"] }
 
 [dev-dependencies]
 # The crate itself with the test equipment, so `cargo test` always runs the conformance rules.
 fs-lib-package-command = { path = ".", features = ["fake"] }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031", features = ["fake"] }
 # for the stamp of a test command (same pin as fs-interfaces)
 fs-types = { version = "0.1", registry = "freesynergy" }

@@ -1,13 +1,13 @@
 //! Pattern: Facade - ONE object that takes transactions as the rules see it: they note, commit and look at what is left.
 
-use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::module::{Applied, Connection, Context, Refusal};
 use fs_interfaces::object::{ARG_DIGEST, ARG_TRANSACTION, ARG_VERSION};
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Digest;
 
 use super::Subject;
-use super::run::Run;
-use crate::{Bounds, Connection, State};
+use super::run::{Run, who};
+use crate::{Bounds, State};
 
 /// A [`Subject`] that takes transactions.
 pub trait Collecting: Subject {
@@ -41,6 +41,17 @@ pub(super) fn note(
     name: &str,
     version: Version,
 ) -> (Digest, Result<Applied, Refusal>) {
+    note_as(run, &who(from), under, name, version)
+}
+
+/// [`note`] from the sender `who`.
+pub(super) fn note_as(
+    run: &Case,
+    who: &Context,
+    under: &str,
+    name: &str,
+    version: Version,
+) -> (Digest, Result<Applied, Refusal>) {
     let digest = run.subject.offer(&package(name), version);
     let version = version.to_string();
     let args = [
@@ -48,7 +59,7 @@ pub(super) fn note(
         (ARG_DIGEST, digest.as_str()),
         (ARG_TRANSACTION, under),
     ];
-    let told = run.send_on(from, name, "package.update", &args);
+    let told = run.send_as(who, name, "package.update", &args);
     (digest, told)
 }
 

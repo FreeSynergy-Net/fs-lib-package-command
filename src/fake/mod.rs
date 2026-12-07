@@ -5,6 +5,7 @@ mod collecting;
 mod meanwhile;
 mod rules;
 mod run;
+mod sender;
 mod several;
 mod shelf;
 

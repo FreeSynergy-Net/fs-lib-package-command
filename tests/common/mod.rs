@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::sync::{Arc, Mutex};
 
-use fs_interfaces::module::{Actor, Applied, Caller, Context as Who, Refusal};
+use fs_interfaces::module::{Actor, Applied, Caller, Connection, Context as Who, Refusal};
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
@@ -214,16 +214,25 @@ impl Bench {
     }
 }
 
-pub fn stamped(command: Command) -> Stamped {
-    let who = Who::from_connection(
+fn who() -> Who {
+    Who::from_connection(
         Caller::Connection {
             system_id: "1000".into(),
             system_name: None,
         },
         Actor::Person,
         sample(),
-    );
-    command.stamped_by_connection(who, Utc::from_millis(0))
+    )
+}
+
+/// A command whose sender is tied to no connection.
+pub fn stamped(command: Command) -> Stamped {
+    command.stamped_by_connection(who(), Utc::from_millis(0))
+}
+
+/// A command that came over the living connection `from`.
+pub fn stamped_over(command: Command, from: &Connection) -> Stamped {
+    command.stamped_by_connection(who().over(from), Utc::from_millis(0))
 }
 
 impl Subject for Bench {

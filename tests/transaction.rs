@@ -5,12 +5,12 @@
 
 mod common;
 
-use common::{Bench, stamped};
-use fs_interfaces::module::{Applied, Refusal};
+use common::{Bench, stamped_over};
+use fs_interfaces::module::{Applied, Connection, Refusal};
 use fs_interfaces::object::Command;
 use fs_kernel_signing::Stage;
 use fs_lib_package_command::fake::Shelf;
-use fs_lib_package_command::{Connection, Native, run_on, serves};
+use fs_lib_package_command::{Native, run, serves};
 use std::sync::Arc;
 
 fn send(
@@ -24,7 +24,7 @@ fn send(
     for (path, text) in args {
         command = command.arg(path, text);
     }
-    run_on(&bench.object, from, &stamped(command))
+    run(&bench.object, &stamped_over(command, from))
 }
 
 fn note(bench: &Bench, from: &Connection, name: &str, file: &str) -> Result<String, String> {
@@ -101,6 +101,6 @@ fn an_object_without_bounds_takes_no_transaction() {
     let plain = Native::new(bench.system.clone(), stage);
     let me = Connection::new();
     let command = Command::new("Package", "Update", "package.commit").on("t");
-    let told = run_on(&plain, &me, &stamped(command)).unwrap_err();
+    let told = run(&plain, &stamped_over(command, &me)).unwrap_err();
     assert_eq!(told.kind, "unsupported");
 }

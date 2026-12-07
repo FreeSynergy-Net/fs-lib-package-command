@@ -1,13 +1,13 @@
 //! Pattern: Template Method - the rules of a transaction, run against every [`Collecting`] object
 //! ([`transaction_conformance`]).
 
-use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::module::{Applied, Connection, Refusal};
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, state};
-use super::meanwhile;
 use super::run::{ONE, Run, TWO, there};
-use crate::{Bounds, Connection, State};
+use super::{meanwhile, sender};
+use crate::{Bounds, State};
 
 fn owner(make: Make<'_>, report: &mut Report) {
     let run = Run::new(make(WIDE));
@@ -19,11 +19,11 @@ fn owner(make: Make<'_>, report: &mut Report) {
     );
     report.check(
         note(&run, Some(&other), "t", NAMES[1], ONE).1.is_err(),
-        "another connection cannot note under the name",
+        "another connection of the same person cannot note under the name",
     );
     report.check(
         commit(&run, Some(&other), "t").is_err() && nothing(&run),
-        "another connection cannot commit",
+        "another connection of the same person cannot commit",
     );
     report.check(
         note(&run, None, "t", NAMES[1], ONE).1.is_err() && commit(&run, None, "t").is_err(),
@@ -57,17 +57,6 @@ fn owner(make: Make<'_>, report: &mut Report) {
     report.check(
         commit(&run, Some(&mine), "t").is_err(),
         "a commit uses the transaction up",
-    );
-}
-
-fn gone_connection(make: Make<'_>, report: &mut Report) {
-    let run = Run::new(make(WIDE));
-    let first = Connection::new();
-    let _ = note(&run, Some(&first), "t", NAMES[0], ONE);
-    drop(first);
-    report.check(
-        commit(&run, Some(&Connection::new()), "t").is_err() && nothing(&run),
-        "a transaction ends with its connection",
     );
 }
 
@@ -239,7 +228,9 @@ fn bounded(make: Make<'_>, report: &mut Report) {
 
 const RULES: &[fn(Make<'_>, &mut Report)] = &[
     owner,
-    gone_connection,
+    sender::untied,
+    sender::same_connection_other_sender,
+    sender::dead_link,
     once,
     checked_again,
     failing_install,

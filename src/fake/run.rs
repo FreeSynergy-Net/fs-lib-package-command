@@ -2,14 +2,15 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::module::{Actor, Applied, Caller, Connection, Context, Refusal};
 use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Command};
+use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Stage;
 
 use super::Subject;
 use crate::functions::apply;
-use crate::{Connection, Order, Packages, State, Transactions};
+use crate::{Order, Packages, State, Transactions};
 
 /// Pattern: Observer - what someone else does to the system around the switches of a command.
 pub(super) trait Meanwhile: Sync {
@@ -77,6 +78,22 @@ impl Packages for Spy<'_> {
     }
 }
 
+/// The context of the sample person, over `from`; without one it carries the empty mark.
+pub(super) fn who(from: Option<&Connection>) -> Context {
+    let who = Context::from_connection(
+        Caller::Connection {
+            system_id: "1000".into(),
+            system_name: None,
+        },
+        Actor::Person,
+        sample(),
+    );
+    match from {
+        Some(connection) => who.over(connection),
+        None => who,
+    }
+}
+
 pub(super) const ONE: Version = Version::new(1, 0, 0);
 pub(super) const TWO: Version = Version::new(2, 0, 0);
 pub(super) const OTHER: Version = Version::new(0, 9, 0);
@@ -112,14 +129,25 @@ impl<S: Subject + ?Sized> Run<S> {
         key: &str,
         args: &[(&str, &str)],
     ) -> Result<Applied, Refusal> {
-        self.send_while(&Alone, from, record, key, args)
+        self.send_as(&who(from), record, key, args)
     }
 
-    /// [`Self::send_on`] while someone else acts on the system.
+    /// `key` for the record `record`, from the sender `who`.
+    pub(super) fn send_as(
+        &self,
+        who: &Context,
+        record: &str,
+        key: &str,
+        args: &[(&str, &str)],
+    ) -> Result<Applied, Refusal> {
+        self.send_while(&Alone, who, record, key, args)
+    }
+
+    /// [`Self::send_as`] while someone else acts on the system.
     pub(super) fn send_while(
         &self,
         meanwhile: &dyn Meanwhile,
-        from: Option<&Connection>,
+        who: &Context,
         record: &str,
         key: &str,
         args: &[(&str, &str)],
@@ -133,7 +161,7 @@ impl<S: Subject + ?Sized> Run<S> {
             went_back: &self.went_back,
             meanwhile,
         };
-        apply(&spy, from, &command)
+        apply(&spy, who, &command)
     }
 
     pub(super) fn place(&self, version: Version) -> bool {

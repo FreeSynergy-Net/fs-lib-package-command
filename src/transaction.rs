@@ -2,10 +2,10 @@
 //! Nothing here touches a system: only who may add, what is held and for how long.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex, PoisonError, Weak};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use fs_interfaces::module::Refusal;
+use fs_interfaces::module::{Context, Refusal};
 use fs_interfaces::object::Command;
 use fs_kernel_signing::Staged;
 
@@ -22,20 +22,6 @@ pub struct Bounds {
     pub seconds: u64,
 }
 
-/// Pattern: Identity Object - ONE living connection. Whoever holds the connection makes one value for it, hands it to
-/// [`crate::run_on`] with every command that came over it, and drops it when the connection ends. It cannot be copied,
-/// and nothing a sender writes can name it.
-#[derive(Debug, Default)]
-pub struct Connection(Arc<()>);
-
-impl Connection {
-    /// A new connection, different from every other.
-    #[must_use]
-    pub fn new() -> Self {
-        Self::default()
-    }
-}
-
 /// One noted command, with what was staged for it then: a withdrawal after the note counts even if the file is staged
 /// again.
 pub(crate) struct Item {
@@ -45,9 +31,19 @@ pub(crate) struct Item {
 }
 
 struct Open {
-    of: Weak<()>,
+    /// The sender of the first note: its connection (the mark of the contract), person and actor.
+    by: Context,
     since: Instant,
     items: Vec<Item>,
+}
+
+impl Open {
+    /// Whether `who` is that sender: the same living connection AND the same person AND the same actor.
+    fn is_of(&self, who: &Context) -> bool {
+        self.by.link().same(who.link())
+            && self.by.person == who.person
+            && self.by.actor == who.actor
+    }
 }
 
 /// The open transactions of ONE backend object; they end with it.
@@ -86,7 +82,7 @@ impl Transactions {
     /// later note must never begin a new, smaller transaction that the sender takes for the old one.
     fn living(&self) -> std::sync::MutexGuard<'_, BTreeMap<String, Open>> {
         let mut open = self.open.lock().unwrap_or_else(PoisonError::into_inner);
-        open.retain(|_, o| o.of.strong_count() > 0);
+        open.retain(|_, o| o.by.link().living());
         for o in open.values_mut() {
             if self.lapsed(o) {
                 o.items.clear();
@@ -99,12 +95,12 @@ impl Transactions {
         open.since.elapsed() >= Duration::from_secs(self.bounds.seconds)
     }
 
-    /// Notes `item` under `name` for `from`; the first note makes `from` the owner.
-    pub(crate) fn note(&self, name: &str, from: &Connection, item: Item) -> Result<(), Refusal> {
+    /// Notes `item` under `name` for `who`; the first note makes `who` the owner.
+    pub(crate) fn note(&self, name: &str, who: &Context, item: Item) -> Result<(), Refusal> {
         let full = || refusal("refused", 409, "too-many-packages");
         let mut open = self.living();
         if let Some(there) = open.get_mut(name) {
-            if !Weak::ptr_eq(&there.of, &Arc::downgrade(&from.0)) {
+            if !there.is_of(who) {
                 return Err(not_yours());
             }
             if self.lapsed(there) {
@@ -126,7 +122,7 @@ impl Transactions {
             return Err(refusal("refused", 409, "too-many-transactions"));
         }
         let new = Open {
-            of: Arc::downgrade(&from.0),
+            by: who.clone(),
             since: Instant::now(),
             items: vec![item],
         };
@@ -135,12 +131,12 @@ impl Transactions {
     }
 
     /// Hands out what is noted under `name` and forgets it, only to its owner.
-    pub(crate) fn take(&self, name: &str, from: &Connection) -> Result<Vec<Item>, Refusal> {
+    pub(crate) fn take(&self, name: &str, who: &Context) -> Result<Vec<Item>, Refusal> {
         let mut open = self.living();
         let there = open
             .get(name)
             .ok_or_else(|| refusal("not-found", 404, "no-transaction"))?;
-        if !Weak::ptr_eq(&there.of, &Arc::downgrade(&from.0)) {
+        if !there.is_of(who) {
             return Err(not_yours());
         }
         match open.remove(name) {

@@ -3,15 +3,15 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use fs_interfaces::module::{Applied, Refusal};
+use fs_interfaces::module::{Applied, Connection, Refusal};
 use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Command};
 use fs_kernel_signing::Digest;
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, package, state};
-use super::run::{Meanwhile, ONE, OTHER, Run, there};
+use super::run::{Meanwhile, ONE, OTHER, Run, there, who};
 use crate::functions::apply;
-use crate::{Connection, Packages, State};
+use crate::{Packages, State};
 
 /// A transaction of the first three names, with the hash of the file noted for the second.
 fn three(make: Make<'_>) -> (Case, Connection, Digest) {
@@ -28,7 +28,7 @@ fn commit_while(
     meanwhile: &dyn Meanwhile,
     from: &Connection,
 ) -> Result<Applied, Refusal> {
-    run.send_while(meanwhile, Some(from), "t", "package.commit", &[])
+    run.send_while(meanwhile, &who(Some(from)), "t", "package.commit", &[])
 }
 
 pub(super) fn withdrawn_and_staged_again(make: Make<'_>, report: &mut Report) {
@@ -87,7 +87,7 @@ impl Meanwhile for Intrudes {
             .on(NAMES[2])
             .arg(ARG_VERSION, &OTHER.to_string())
             .arg(ARG_DIGEST, self.digest.as_str());
-        let _ = apply(on, None, &command);
+        let _ = apply(on, &who(None), &command);
         // someone else: this object knows nothing about it
         let _ = on.keep(&package(NAMES[2]), None);
     }
