@@ -7,10 +7,10 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 ### English
 
 - First version: the door, the way back and the rules of a system package, once for tar.gz, rpm and deb; conformance run behind the feature `fake`. Moved from fs-os-targz, fs-os-rpm and fs-os-deb.
-- Compared with those: unknown or repeated arguments are refused on every command; a system that already is as asked answers ok in both directions; the file must be what was asked, before and after the install; a system that cannot be asked is not changed.
+- Compared with those: unknown or repeated arguments are refused on every command; a system that already is as asked answers ok in both directions; the file must be what was asked, before and after the install; a system that cannot be asked is not changed; a removal that said it went well must have removed.
 - Written with the help of Claude (Anthropic).
 
 ### Deutsch
 
 - Erste Fassung: die Tür, der Rückweg und die Regeln eines Systempakets, einmal für tar.gz, rpm und deb; Konformitätslauf hinter dem Feature `fake`. Aus fs-os-targz, fs-os-rpm und fs-os-deb verschoben.
-- Gegenüber diesen: unbekannte oder doppelte Argumente werden bei jedem Befehl abgelehnt; ein System, das schon ist wie gewünscht, antwortet in beiden Richtungen ok; die Datei muss vor und nach dem Installieren das Gewünschte sein; ein System, das sich nicht befragen lässt, wird nicht verändert.
+- Gegenüber diesen: unbekannte oder doppelte Argumente werden bei jedem Befehl abgelehnt; ein System, das schon ist wie gewünscht, antwortet in beiden Richtungen ok; die Datei muss vor und nach dem Installieren das Gewünschte sein; ein System, das sich nicht befragen lässt, wird nicht verändert; ein Entfernen, das Erfolg meldet, muss auch entfernt haben.

@@ -60,6 +60,9 @@ impl Subject for Careless {
     fn jam_keeping(&self) -> bool {
         true
     }
+    fn ignore_removals(&self) -> bool {
+        self.0.ignore_removals()
+    }
 }
 
 #[test]

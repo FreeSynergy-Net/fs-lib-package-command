@@ -18,6 +18,8 @@ pub struct World {
     pub installed: Option<Version>,
     /// The next install or removal fails and changes nothing.
     pub fail: bool,
+    /// A removal says it went well and does nothing.
+    pub deaf: bool,
     /// What the system is at after an install that says it went well; `None`: at what the file holds.
     pub lands: Option<State>,
     /// A failing install leaves this behind.
@@ -109,7 +111,9 @@ impl SystemFormat for Pretend {
         if std::mem::take(&mut world.fail) {
             return Err(refusal("failed", 500, "boom"));
         }
-        world.installed = None;
+        if !world.deaf {
+            world.installed = None;
+        }
         Ok(())
     }
 }
@@ -201,5 +205,10 @@ impl Subject for Bench {
 
     fn jam_keeping(&self) -> bool {
         false
+    }
+
+    fn ignore_removals(&self) -> bool {
+        self.set(|w| w.deaf = true);
+        true
     }
 }

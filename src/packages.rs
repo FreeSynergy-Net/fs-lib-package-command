@@ -52,6 +52,7 @@ impl<'a> Order<'a> {
 /// Pattern: Template Method - what ONE format does for a package command.
 ///
 /// The caller holds the package lock: two writes for one package at the same time are not guarded here.
+/// A format never calls `go_back`, `remove` or `keep` itself: only the commands of this crate do, behind their rules.
 /// A format proves its duties with the conformance run of this crate (feature `fake`).
 pub trait Packages: Send + Sync {
     /// Where the checked bytes wait.

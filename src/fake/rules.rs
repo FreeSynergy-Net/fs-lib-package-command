@@ -20,6 +20,10 @@ pub trait Subject {
 
     /// From now on the fact cannot be kept. `false`: keeping cannot fail for this object (it is in memory).
     fn jam_keeping(&self) -> bool;
+
+    /// From now on a removal says it went well and does nothing. `false`: this object takes away itself, so there is no
+    /// other program whose word it could believe.
+    fn ignore_removals(&self) -> bool;
 }
 
 /// The result of a run; empty `failures` means conformant.
@@ -178,6 +182,32 @@ fn jammed_update(run: &Run, report: &mut Report) {
     );
 }
 
+fn removal_that_does_nothing(run: &Run, report: &mut Report) {
+    run.place(ONE);
+    if !run.subject.ignore_removals() {
+        report
+            .skipped
+            .push("a removal that does nothing is told".into());
+        return;
+    }
+    report.check(
+        !run.restore(None) && run.is(&there(ONE)),
+        "a way back whose removal did nothing is told",
+    );
+    report.check(
+        run.fact() == Some(State::Absent),
+        "a way back whose removal did nothing leaves the fact",
+    );
+    report.check(
+        run.send("package.uninstall", &[]).is_err() && run.is(&there(ONE)),
+        "an uninstall that did nothing is told",
+    );
+    report.check(
+        run.fact() == Some(State::Absent),
+        "an uninstall that did nothing leaves the fact",
+    );
+}
+
 const RULES: &[fn(&Run, &mut Report)] = &[
     switching,
     failed_switch,
@@ -186,6 +216,7 @@ const RULES: &[fn(&Run, &mut Report)] = &[
     as_asked,
     first_install_back,
     uninstalling,
+    removal_that_does_nothing,
     jammed_first,
     jammed_update,
 ];

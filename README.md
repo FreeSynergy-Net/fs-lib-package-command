@@ -6,7 +6,7 @@ A format implements `Packages` and hands its commands to `run` (`serves` says wh
 
 - **The door:** record = package name; `version`, `digest`, `source` and nothing else, each at most once; `source` at most 2048 bytes without control characters. The bytes come from the `Stage`: the proof must be for the asked hash and the bytes are measured against it.
 - **The way back** (`package.restore`): a system that already is as asked (that version, or nothing and none asked) stays as it is. Only a way back that would change something needs the fact, what the last switch replaced; anything else is `not-restored`. Either way the fact is used up.
-- **System packages** (`Native` over `SystemFormat` and `Prepared`): the file must hold the named package and version before it is installed (`not-the-named-package`), the system must be at that version after a run that said it went well (`not-as-asked`), only an installed name is removed, and no downgrade is ever made.
+- **System packages** (`Native` over `SystemFormat` and `Prepared`): the file must hold the named package and version before it is installed (`not-the-named-package`), the system must be at that version after a run that said it went well (`not-as-asked`), only an installed name is removed, it must be gone after a removal that said it went well (`not-as-asked`, the fact stays), and no downgrade is ever made.
 - **Feature `fake`:** `fake::conformance` is the run every format makes against its own `Packages` object; `fake::Shelf` is a stage that vouches for any bytes. Test equipment only.
 
 Not here: formats, program starts, files, whether an object fits a host, catalog or signature decisions, the package lock.

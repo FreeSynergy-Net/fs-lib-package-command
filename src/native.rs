@@ -86,6 +86,15 @@ impl<F: SystemFormat> Native<F> {
         &self.format
     }
 
+    /// A removal that says it went well must have taken the package away; else it is told and the fact stays.
+    fn take_away(&self, name: &PackageName) -> Result<(), Refusal> {
+        self.format.remove(name)?;
+        match self.format.state(name) {
+            Ok(State::Absent) => Ok(()),
+            _ => Err(refusal("failed", 500, "not-as-asked")),
+        }
+    }
+
     fn facts(&self) -> MutexGuard<'_, BTreeMap<String, State>> {
         self.replaced.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -134,7 +143,7 @@ impl<F: SystemFormat> Packages for Native<F> {
     fn go_back(&self, name: &PackageName, to: &State) -> Result<(), Refusal> {
         match to {
             State::Absent if self.format.state(name)? == State::Absent => Ok(()),
-            State::Absent => self.format.remove(name),
+            State::Absent => self.take_away(name),
             State::Present(_) => Err(not_restored()),
         }
     }
@@ -144,7 +153,7 @@ impl<F: SystemFormat> Packages for Native<F> {
         if self.format.state(name)? == State::Absent {
             return Err(refusal("not-found", 404, "not-installed"));
         }
-        self.format.remove(name)
+        self.take_away(name)
     }
 
     fn replaced(&self, name: &PackageName) -> Option<State> {
