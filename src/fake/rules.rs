@@ -38,7 +38,7 @@ pub struct Report {
 }
 
 impl Report {
-    fn check(&mut self, holds: bool, rule: &str) {
+    pub(super) fn check(&mut self, holds: bool, rule: &str) {
         self.checked += 1;
         if !holds {
             self.failures.push(rule.to_owned());

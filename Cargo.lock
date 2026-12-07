@@ -144,7 +144,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "fs-interfaces"
 version = "0.5.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8#ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=dc036fbe39c75a06a07c63e7919428fa79999f7f#dc036fbe39c75a06a07c63e7919428fa79999f7f"
 dependencies = [
  "capnp",
  "fs-kernel-registry",
@@ -155,7 +155,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-catalogs"
 version = "0.5.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8#ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=dc036fbe39c75a06a07c63e7919428fa79999f7f#dc036fbe39c75a06a07c63e7919428fa79999f7f"
 dependencies = [
  "fs-kernel-registry",
  "fs-kernel-signing",
@@ -165,12 +165,12 @@ dependencies = [
 [[package]]
 name = "fs-kernel-registry"
 version = "0.5.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8#ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=dc036fbe39c75a06a07c63e7919428fa79999f7f#dc036fbe39c75a06a07c63e7919428fa79999f7f"
 
 [[package]]
 name = "fs-kernel-signing"
 version = "0.5.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8#ec5fa061b66f49d3baad1cd87d71f6f35f2ebbc8"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=dc036fbe39c75a06a07c63e7919428fa79999f7f#dc036fbe39c75a06a07c63e7919428fa79999f7f"
 dependencies = [
  "fs-kernel-registry",
 ]

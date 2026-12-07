@@ -2,6 +2,7 @@
 //! Pure rules: this file touches no file and starts no program, the format does.
 
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use fs_interfaces::module::Refusal;
@@ -9,7 +10,7 @@ use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Stage;
 
 use crate::refusal::{cancelled, not_restored, refusal};
-use crate::{Order, Packages, State};
+use crate::{Bounds, Order, Packages, State, Transactions};
 
 /// Pattern: Strategy - one format whose packages the system keeps.
 pub trait SystemFormat: Send + Sync {
@@ -34,6 +35,20 @@ pub trait SystemFormat: Send + Sync {
     /// # Errors
     /// The package manager did not do it.
     fn remove(&self, name: &PackageName) -> Result<(), Refusal>;
+
+    /// How this system installs several files in ONE run; `None`: it cannot.
+    fn together(&self) -> Option<&dyn Together> {
+        None
+    }
+}
+
+/// Pattern: Strategy - one run of the package manager for several files.
+pub trait Together {
+    /// Installs the files, named as [`Prepared::operand`] names them.
+    ///
+    /// # Errors
+    /// The package manager did not do it.
+    fn install(&self, files: &[&OsStr]) -> Result<(), Refusal>;
 }
 
 /// Pattern: RAII guard - a file that waits; dropping the value removes it.
@@ -49,6 +64,11 @@ pub trait Prepared {
     /// # Errors
     /// The package manager did not do it.
     fn install(&self) -> Result<(), Refusal>;
+
+    /// What the package manager is given for this file in a run of [`Together`].
+    fn operand(&self) -> Option<&OsStr> {
+        None
+    }
 }
 
 /// The [`Packages`] of a system format.
@@ -59,6 +79,7 @@ pub struct Native<F: SystemFormat> {
     format: F,
     stage: Arc<dyn Stage>,
     replaced: Mutex<BTreeMap<String, State>>,
+    transactions: Option<Transactions>,
 }
 
 impl<F: SystemFormat + std::fmt::Debug> std::fmt::Debug for Native<F> {
@@ -77,7 +98,15 @@ impl<F: SystemFormat> Native<F> {
             format,
             stage,
             replaced: Mutex::default(),
+            transactions: None,
         }
+    }
+
+    /// The same object taking transactions within `bounds` (the numbers of its profile). Without this it takes none.
+    #[must_use]
+    pub fn collecting(mut self, bounds: Bounds) -> Self {
+        self.transactions = Some(Transactions::new(bounds));
+        self
     }
 
     /// The format, for what it can do beside the commands.
@@ -93,6 +122,38 @@ impl<F: SystemFormat> Native<F> {
             Ok(State::Absent) => Ok(()),
             _ => Err(refusal("failed", 500, "not-as-asked")),
         }
+    }
+
+    /// The file of `order`, ready and proven to hold what the command names (M14).
+    fn ready<'a>(&'a self, order: &Order<'_>) -> Result<Box<dyn Prepared + 'a>, Refusal> {
+        let file = self.format.prepare(order.name(), order.staged().bytes())?;
+        let (held, held_version) = file.holds()?;
+        if held != order.name().as_str() || held_version != Some(order.version()) {
+            return Err(refusal("refused", 403, "not-the-named-package"));
+        }
+        Ok(file)
+    }
+
+    fn at_once(&self, tool: &dyn Together, orders: &[Order<'_>]) -> Result<(), Refusal> {
+        let files = orders
+            .iter()
+            .map(|o| self.ready(o))
+            .collect::<Result<Vec<_>, _>>()?;
+        let operands = files
+            .iter()
+            .map(|f| {
+                f.operand()
+                    .ok_or_else(|| refusal("failed", 500, "no-operand"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if orders.iter().any(|o| o.staged().withdrawn()) {
+            return Err(cancelled());
+        }
+        for order in orders {
+            let before = self.format.state(order.name())?;
+            self.keep(order.name(), Some(before))?;
+        }
+        tool.install(&operands)
     }
 
     fn facts(&self) -> MutexGuard<'_, BTreeMap<String, State>> {
@@ -113,11 +174,7 @@ impl<F: SystemFormat> Packages for Native<F> {
     /// version AFTER a run that said it went well.
     fn place(&self, order: &Order<'_>) -> Result<(), Refusal> {
         let (name, version, staged) = (order.name(), order.version(), order.staged());
-        let file = self.format.prepare(name, staged.bytes())?;
-        let (held, held_version) = file.holds()?;
-        if held != name.as_str() || held_version != Some(version) {
-            return Err(refusal("refused", 403, "not-the-named-package"));
-        }
+        let file = self.ready(order)?;
         if staged.withdrawn() {
             return Err(cancelled());
         }
@@ -138,6 +195,19 @@ impl<F: SystemFormat> Packages for Native<F> {
                 Err(refused)
             }
         }
+    }
+
+    fn transactions(&self) -> Option<&Transactions> {
+        self.transactions.as_ref()
+    }
+
+    fn look(&self, order: &Order<'_>) -> Result<(), Refusal> {
+        self.ready(order).map(drop)
+    }
+
+    fn place_together(&self, orders: &[Order<'_>]) -> Option<Result<(), Refusal>> {
+        let tool = self.format.together()?;
+        Some(self.at_once(tool, orders))
     }
 
     fn go_back(&self, name: &PackageName, to: &State) -> Result<(), Refusal> {

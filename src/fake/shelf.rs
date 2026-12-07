@@ -51,6 +51,12 @@ impl Shelf {
         self.put_as(digest, Staged::new(proof, bytes.to_vec()))
     }
 
+    /// Takes away what waits under `digest`.
+    pub fn take(&self, digest: &Digest) {
+        let mut waiting = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        waiting.remove(digest);
+    }
+
     /// Puts `staged` under `key`, whatever it is: a stage that lies.
     pub fn put_as(&self, key: Digest, staged: Staged) -> Arc<Staged> {
         let staged = Arc::new(staged);

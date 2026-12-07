@@ -2,12 +2,13 @@
 
 What a package command of the os contract (`fs_interfaces::object::os`) means, and the rules that hold around it. Every package format uses it; it knows no format, starts no program and touches no file.
 
-A format implements `Packages` and hands its commands to `run` (`serves` says which keys these are).
+A format implements `Packages` and hands its commands to `run`, or to `run_on` when it knows the connection (`serves` says which keys these are).
 
-- **The door:** record = package name; `version`, `digest`, `source` and nothing else, each at most once; `source` at most 2048 bytes without control characters. The bytes come from the `Stage`: the proof must be for the asked hash and the bytes are measured against it.
+- **The door:** record = package name; `version`, `digest`, `source`, `transaction` and nothing else, each at most once; `source` at most 2048 bytes without control characters. The bytes come from the `Stage`: the proof must be for the asked hash and the bytes are measured against it.
+- **Several packages in one run** (`transaction`, `package.commit`): a noted package is checked like a single command and changes nothing. The transaction belongs to the `Connection` that noted first (`run_on`; without one it is refused), holds a package once, and is bounded by the `Bounds` the backend was given. The commit checks every item again, switches (in one run where the format has `Together`), and puts back what it switched when not all arrive; if it cannot, the answer is `failed` with `name=where` per package.
 - **The way back** (`package.restore`): a system that already is as asked (that version, or nothing and none asked) stays as it is. Only a way back that would change something needs the fact, what the last switch replaced; anything else is `not-restored`. Either way the fact is used up.
 - **System packages** (`Native` over `SystemFormat` and `Prepared`): the file must hold the named package and version before it is installed (`not-the-named-package`), the system must be at that version after a run that said it went well (`not-as-asked`), only an installed name is removed, it must be gone after a removal that said it went well (`not-as-asked`, the fact stays), and no downgrade is ever made.
-- **Feature `fake`:** `fake::conformance` is the run every format makes against its own `Packages` object; `fake::Shelf` is a stage that vouches for any bytes. Test equipment only.
+- **Feature `fake`:** `fake::conformance` is the run every format makes against its own `Packages` object, `fake::transaction_conformance` the one for transactions; `fake::Shelf` is a stage that vouches for any bytes. Test equipment only.
 
 Not here: formats, program starts, files, whether an object fits a host, catalog or signature decisions, the package lock.
 

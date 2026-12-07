@@ -1,9 +1,13 @@
 //! Test equipment (feature `fake`, off by default): the conformance run every format makes and a stage that vouches for
 //! any bytes. Neither ever belongs in a program.
 
+mod collecting;
 mod rules;
 mod run;
+mod several;
 mod shelf;
 
+pub use collecting::Collecting;
 pub use rules::{Report, Subject, conformance};
+pub use several::transaction_conformance;
 pub use shelf::Shelf;

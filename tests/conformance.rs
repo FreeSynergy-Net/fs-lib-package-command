@@ -6,7 +6,7 @@ use common::Bench;
 use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage};
-use fs_lib_package_command::fake::{Subject, conformance};
+use fs_lib_package_command::fake::{Subject, conformance, transaction_conformance};
 use fs_lib_package_command::{Order, Packages, State};
 
 #[test]
@@ -15,6 +15,20 @@ fn a_system_format_conforms() {
     assert_eq!(report.failures, Vec::<String>::new());
     assert!(report.checked > 20);
     assert_eq!(report.skipped.len(), 2);
+}
+
+#[test]
+fn a_system_format_keeps_the_rules_of_a_transaction_one_by_one_and_in_one_run() {
+    for at_once in [false, true] {
+        let report = transaction_conformance(&|bounds| {
+            let bench = Bench::bounded(bounds);
+            bench.set(|w| w.at_once = at_once);
+            Box::new(bench)
+        });
+        assert_eq!(report.failures, Vec::<String>::new(), "at once: {at_once}");
+        assert!(report.checked > 35);
+        assert_eq!(report.skipped, Vec::<String>::new());
+    }
 }
 
 /// Switches without keeping what it replaced, and claims a fact that allows everything.

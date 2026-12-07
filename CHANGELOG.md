@@ -2,6 +2,18 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## Unreleased
+
+### English
+
+- Several packages in one run (card INST-MULTI): argument `transaction`, command `package.commit`, `run_on` with a `Connection`, `Bounds` given to the backend, `Together` for one run of the package manager, `fake::transaction_conformance`. Contract: fs-kernel-interfaces dc036fbe.
+- Written with the help of Claude (Anthropic).
+
+### Deutsch
+
+- Mehrere Pakete in einem Lauf (Karte INST-MULTI): Argument `transaction`, Befehl `package.commit`, `run_on` mit einer `Connection`, `Bounds` als Angabe an das backend, `Together` fuer einen Lauf des Paketverwalters, `fake::transaction_conformance`. Vertrag: fs-kernel-interfaces dc036fbe.
+- Mit Hilfe von Claude (Anthropic) geschrieben.
+
 ## 0.1.0
 
 ### English

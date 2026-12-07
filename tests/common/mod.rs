@@ -1,6 +1,10 @@
 //! Pattern: Test Double - a system format that starts nothing and touches nothing, and the way to send a command.
 #![allow(dead_code, clippy::result_large_err)] // each test file uses its part
 
+mod world;
+
+use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::sync::{Arc, Mutex};
 
 use fs_interfaces::module::{Actor, Applied, Caller, Context as Who, Refusal};
@@ -8,15 +12,26 @@ use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage, Staged};
-use fs_lib_package_command::fake::{Shelf, Subject};
-use fs_lib_package_command::{Native, Packages, Prepared, State, SystemFormat, refusal, run};
+use fs_lib_package_command::fake::{Collecting, Shelf, Subject};
+use fs_lib_package_command::{
+    Bounds, Native, Packages, Prepared, State, SystemFormat, Together, refusal, run,
+};
 use fs_types::Utc;
 
 /// What the pretended system has and does. The bytes of a pretended package are `name|version`.
 #[derive(Default)]
 #[allow(clippy::struct_excessive_bools)] // switches of a test double, independent of each other
 pub struct World {
+    /// What is installed under `tasks` or `sample`.
     pub installed: Option<Version>,
+    /// What is installed under any other name.
+    pub others: BTreeMap<String, Version>,
+    /// This many installs go well, the one after fails.
+    pub fail_after: Option<usize>,
+    /// The system installs several files in one run.
+    pub at_once: bool,
+    /// Runs with several files.
+    pub together_runs: usize,
     /// The next install or removal fails and changes nothing.
     pub fail: bool,
     /// A removal says it went well and does nothing.
@@ -64,33 +79,40 @@ impl Prepared for File<'_> {
     }
 
     fn install(&self) -> Result<(), Refusal> {
-        let (_, version) = self.holds()?;
+        let (name, version) = self.holds()?;
         let mut world = self.of.0.lock().unwrap();
         world.installs += 1;
         world.mute |= world.mute_after;
-        if std::mem::take(&mut world.fail) {
-            if let Some(half) = world.half {
-                world.installed = Some(half);
-            }
-            return Err(refusal("failed", 500, "boom"));
+        world.switch(&name, version)
+    }
+
+    fn operand(&self) -> Option<&OsStr> {
+        Some(OsStr::new(&self.text))
+    }
+}
+
+/// The pretended package manager takes the text of a file as its operand.
+impl Together for Pretend {
+    fn install(&self, files: &[&OsStr]) -> Result<(), Refusal> {
+        let mut world = self.0.lock().unwrap();
+        world.together_runs += 1;
+        for file in files {
+            let text = file.to_str().unwrap_or_default();
+            let (name, version) = text.split_once('|').unwrap_or_default();
+            world.switch(name, Version::parse(version))?;
         }
-        world.installed = match &world.lands {
-            Some(State::Absent) => None,
-            Some(State::Present(v)) => *v,
-            None => version,
-        };
         Ok(())
     }
 }
 
 impl SystemFormat for Pretend {
-    fn state(&self, _: &PackageName) -> Result<State, Refusal> {
+    fn state(&self, name: &PackageName) -> Result<State, Refusal> {
         let world = self.0.lock().unwrap();
         if world.mute {
             return Err(refusal("failed", 500, "mute"));
         }
         Ok(world
-            .installed
+            .get(name.as_str())
             .map_or(State::Absent, |v| State::Present(Some(v))))
     }
 
@@ -106,14 +128,19 @@ impl SystemFormat for Pretend {
         }))
     }
 
-    fn remove(&self, _: &PackageName) -> Result<(), Refusal> {
+    fn together(&self) -> Option<&dyn Together> {
+        let at_once = self.0.lock().unwrap().at_once;
+        at_once.then_some(self as &dyn Together)
+    }
+
+    fn remove(&self, name: &PackageName) -> Result<(), Refusal> {
         let mut world = self.0.lock().unwrap();
         world.removes += 1;
         if std::mem::take(&mut world.fail) {
             return Err(refusal("failed", 500, "boom"));
         }
         if !world.deaf {
-            world.installed = None;
+            world.put(name.as_str(), None);
         }
         Ok(())
     }
@@ -127,9 +154,18 @@ pub struct Bench {
 
 impl Bench {
     pub fn new() -> Self {
+        Self::bounded(Bounds {
+            packages: 8,
+            open: 8,
+            seconds: 600,
+        })
+    }
+
+    pub fn bounded(bounds: Bounds) -> Self {
         let shelf = Arc::new(Shelf::default());
         let system = Pretend::default();
-        let object = Native::new(system.clone(), Arc::clone(&shelf) as Arc<dyn Stage>);
+        let stage = Arc::clone(&shelf) as Arc<dyn Stage>;
+        let object = Native::new(system.clone(), stage).collecting(bounds);
         Self {
             object,
             shelf,
@@ -211,5 +247,15 @@ impl Subject for Bench {
     fn ignore_removals(&self) -> bool {
         self.set(|w| w.deaf = true);
         true
+    }
+}
+
+impl Collecting for Bench {
+    fn fail_after(&self, switched: usize) {
+        self.set(|w| w.fail_after = Some(switched));
+    }
+
+    fn unstage(&self, digest: &Digest) {
+        self.shelf.take(digest);
     }
 }

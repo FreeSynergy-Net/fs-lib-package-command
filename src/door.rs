@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{ARG_DIGEST, ARG_SOURCE, ARG_VERSION, Command};
+use fs_interfaces::object::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Command};
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage, Staged};
 use sha2::Digest as _;
@@ -26,6 +26,27 @@ pub(crate) fn package(command: &Command) -> Result<PackageName, Refusal> {
     PackageName::new(name)
         .filter(|n| n.as_str() == name)
         .ok_or_else(|| invalid("bad-name"))
+}
+
+/// A transaction name: 1 to 64 of `a-z 0-9 -`; it is never part of a path.
+fn plain(name: &str) -> Result<&str, Refusal> {
+    let fits = |c: u8| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-';
+    if (1..=64).contains(&name.len()) && name.bytes().all(fits) {
+        Ok(name)
+    } else {
+        Err(invalid("bad-transaction"))
+    }
+}
+
+/// The argument `transaction`, if given.
+pub(crate) fn transaction(command: &Command) -> Result<Option<&str>, Refusal> {
+    arg(command, ARG_TRANSACTION).map(plain).transpose()
+}
+
+/// The record of a commit: the transaction name.
+pub(crate) fn committed(command: &Command) -> Result<&str, Refusal> {
+    let record = command.what.record.as_deref();
+    plain(record.ok_or_else(|| invalid("no-record"))?)
 }
 
 /// Only the arguments in `known`, each at most once: no reader and writer ever disagree about which one counts, and a
@@ -119,6 +140,11 @@ impl Checked {
         &self.name
     }
 
+    /// What waited on the stage when it was checked.
+    pub(crate) fn held(&self) -> Arc<Staged> {
+        Arc::clone(&self.staged)
+    }
+
     pub(crate) fn order(&self) -> Order<'_> {
         Order {
             name: &self.name,
@@ -129,11 +155,14 @@ impl Checked {
     }
 }
 
-/// The WHOLE check of one install command. It changes nothing, so it can be asked again for the same command (a later
+/// The WHOLE check of one install command. It changes nothing, so it can be asked again for the same command (a
 /// transaction checks every item once more when it is committed).
 pub(crate) fn checked(command: &Command, stage: &dyn Stage) -> Result<Checked, Refusal> {
     let name = package(command)?;
-    only(command, &[ARG_VERSION, ARG_DIGEST, ARG_SOURCE])?;
+    only(
+        command,
+        &[ARG_VERSION, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION],
+    )?;
     let version = version(command)?.ok_or_else(|| invalid("no-version"))?;
     let digest = digest(command)?;
     let source = source(command)?.to_owned();

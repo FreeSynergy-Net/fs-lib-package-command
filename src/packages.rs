@@ -4,6 +4,8 @@ use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Stage, Staged};
 
+use crate::Transactions;
+
 /// What is there under a package name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum State {
@@ -70,6 +72,27 @@ pub trait Packages: Send + Sync {
     /// # Errors
     /// The refusal of the format; `cancelled` when the staged file was withdrawn.
     fn place(&self, order: &Order<'_>) -> Result<(), Refusal>;
+
+    /// Where this object notes the packages of a transaction; `None`: it takes none.
+    fn transactions(&self) -> Option<&Transactions> {
+        None
+    }
+
+    /// Looks at the ordered file without changing anything: it holds what the command names. Asked when a package is
+    /// noted and again for every item before a commit switches the first one.
+    ///
+    /// # Errors
+    /// It is not what was ordered, or cannot be read.
+    fn look(&self, _order: &Order<'_>) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    /// Switches all `orders` in ONE run of the system, keeping the fact of each as [`Packages::place`] does. `None`:
+    /// this object cannot, and they are placed one by one. Whether all arrived and what is put back is decided by the
+    /// commit, not here.
+    fn place_together(&self, _orders: &[Order<'_>]) -> Option<Result<(), Refusal>> {
+        None
+    }
 
     /// Makes the system `to`. Called only after the rule of the way back allowed it.
     ///

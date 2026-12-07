@@ -9,7 +9,7 @@ use fs_kernel_signing::Stage;
 
 use super::Subject;
 use crate::functions::apply;
-use crate::{Order, Packages, State};
+use crate::{Connection, Order, Packages, State, Transactions};
 
 /// Counts the ways back that really reach the object.
 struct Spy<'a> {
@@ -26,6 +26,15 @@ impl Packages for Spy<'_> {
     }
     fn place(&self, order: &Order<'_>) -> Result<(), Refusal> {
         self.of.place(order)
+    }
+    fn transactions(&self) -> Option<&Transactions> {
+        self.of.transactions()
+    }
+    fn look(&self, order: &Order<'_>) -> Result<(), Refusal> {
+        self.of.look(order)
+    }
+    fn place_together(&self, orders: &[Order<'_>]) -> Option<Result<(), Refusal>> {
+        self.of.place_together(orders)
     }
     fn go_back(&self, name: &PackageName, to: &State) -> Result<(), Refusal> {
         self.went_back.fetch_add(1, Ordering::SeqCst);
@@ -53,14 +62,14 @@ pub(super) fn there(version: Version) -> State {
     State::Present(Some(version))
 }
 
-pub(super) struct Run {
-    pub(super) subject: Box<dyn Subject>,
+pub(super) struct Run<S: Subject + ?Sized = dyn Subject> {
+    pub(super) subject: Box<S>,
     pub(super) name: PackageName,
     went_back: AtomicUsize,
 }
 
-impl Run {
-    pub(super) fn new(subject: Box<dyn Subject>) -> Self {
+impl<S: Subject + ?Sized> Run<S> {
+    pub(super) fn new(subject: Box<S>) -> Self {
         Self {
             subject,
             name: PackageName::new("sample").expect("a plain name"),
@@ -69,7 +78,18 @@ impl Run {
     }
 
     pub(super) fn send(&self, key: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
-        let mut command = Command::new("Package", "Update", key).on(self.name.as_str());
+        self.send_on(None, self.name.as_str(), key, args)
+    }
+
+    /// `key` for the record `record`, over the connection `from`.
+    pub(super) fn send_on(
+        &self,
+        from: Option<&Connection>,
+        record: &str,
+        key: &str,
+        args: &[(&str, &str)],
+    ) -> Result<Applied, Refusal> {
+        let mut command = Command::new("Package", "Update", key).on(record);
         for (path, text) in args {
             command = command.arg(path, text);
         }
@@ -77,7 +97,7 @@ impl Run {
             of: self.subject.packages(),
             went_back: &self.went_back,
         };
-        apply(&spy, &command)
+        apply(&spy, from, &command)
     }
 
     pub(super) fn place(&self, version: Version) -> bool {
