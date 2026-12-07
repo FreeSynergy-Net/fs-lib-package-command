@@ -7,11 +7,13 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 ### English
 
 - Several packages in one run (card INST-MULTI): argument `transaction`, command `package.commit`, `run_on` with a `Connection`, `Bounds` given to the backend, `Together` for one run of the package manager, `fake::transaction_conformance`. Contract: fs-kernel-interfaces dc036fbe.
+- Contract: fs-kernel-interfaces 1c94220f. The SHA-256 of the staged bytes is `Digest::of` of the contract; the crate no longer depends on `sha2`.
 - Written with the help of Claude (Anthropic).
 
 ### Deutsch
 
 - Mehrere Pakete in einem Lauf (Karte INST-MULTI): Argument `transaction`, Befehl `package.commit`, `run_on` mit einer `Connection`, `Bounds` als Angabe an das backend, `Together` fuer einen Lauf des Paketverwalters, `fake::transaction_conformance`. Vertrag: fs-kernel-interfaces dc036fbe.
+- Vertrag: fs-kernel-interfaces 1c94220f. Der SHA-256 der bereitgelegten Bytes ist `Digest::of` des Vertrags; die crate haengt nicht mehr an `sha2`.
 - Mit Hilfe von Claude (Anthropic) geschrieben.
 
 ## 0.1.0

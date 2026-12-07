@@ -7,8 +7,6 @@ use std::sync::{Arc, Mutex, PoisonError};
 use fs_interfaces::object::Keyed;
 use fs_kernel_signing::{Digest, Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest};
 
-use crate::door::digest_of;
-
 struct Signer;
 
 impl Keyed for Signer {
@@ -37,7 +35,7 @@ impl Shelf {
     /// The hash of `bytes`.
     #[must_use]
     pub fn digest(bytes: &[u8]) -> Digest {
-        digest_of(bytes)
+        Digest::of(bytes)
     }
 
     /// Puts `bytes` on the stage under their own hash, with a proof for it.

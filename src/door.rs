@@ -1,14 +1,12 @@
 //! Pattern: Facade - the one door of every package command: record, arguments, staged bytes. A command is text and is
 //! not believed.
 
-use std::fmt::Write as _;
 use std::sync::Arc;
 
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Command};
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage, Staged};
-use sha2::Digest as _;
 
 use crate::Order;
 use crate::refusal::{cancelled, invalid, refusal};
@@ -91,20 +89,6 @@ pub(crate) fn digest(command: &Command) -> Result<Digest, Refusal> {
     Digest::parse(text).map_err(|_| invalid("bad-digest"))
 }
 
-/// The SHA-256 of `bytes`. The ONE place of this crate that computes a hash (to become `Digest::of` of the contract).
-///
-/// # Panics
-/// Never: a SHA-256 written as hex is a digest.
-pub(crate) fn digest_of(bytes: &[u8]) -> Digest {
-    let hex = sha2::Sha256::digest(bytes)
-        .iter()
-        .fold(String::new(), |mut s, b| {
-            let _ = write!(s, "{b:02x}");
-            s
-        });
-    Digest::parse(&hex).expect("a sha256 in hex")
-}
-
 /// What waits under `digest`, proven: the stage is not believed (the proof must be for the hash that was asked) and the
 /// bytes that will be used are measured against it.
 pub(crate) fn staged(stage: &dyn Stage, digest: &Digest) -> Result<Arc<Staged>, Refusal> {
@@ -117,7 +101,7 @@ pub(crate) fn staged(stage: &dyn Stage, digest: &Digest) -> Result<Arc<Staged>, 
     if staged.withdrawn() {
         return Err(cancelled());
     }
-    if &digest_of(staged.bytes()) != digest {
+    if &Digest::of(staged.bytes()) != digest {
         return Err(refusal(
             "refused",
             403,
