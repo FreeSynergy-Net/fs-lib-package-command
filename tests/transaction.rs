@@ -68,16 +68,16 @@ fn a_file_that_is_not_what_was_named_is_never_noted() {
 }
 
 #[test]
-fn a_commit_takes_no_argument_and_still_uses_the_name_up() {
+fn a_commit_with_an_argument_is_refused_and_leaves_the_transaction() {
     let bench = Bench::new();
     let me = Connection::new();
     note(&bench, &me, "tasks", "tasks|1.0.0").unwrap();
     let args = [("version", "1.0.0")];
     let told = send(&bench, &me, "package.commit", "t", &args).unwrap_err();
     assert_eq!(told.detail, "unknown-argument");
-    let told = send(&bench, &me, "package.commit", "t", &[]).unwrap_err();
-    assert_eq!(told.detail, "no-transaction");
     assert_eq!(bench.world(|w| w.installs), 0);
+    send(&bench, &me, "package.commit", "t", &[]).unwrap();
+    assert_eq!(bench.world(|w| w.installs), 1);
 }
 
 #[test]

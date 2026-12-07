@@ -11,10 +11,25 @@ use super::Subject;
 use crate::functions::apply;
 use crate::{Connection, Order, Packages, State, Transactions};
 
-/// Counts the ways back that really reach the object.
+/// Pattern: Observer - what someone else does to the system around the switches of a command.
+pub(super) trait Meanwhile: Sync {
+    /// Just before `on` is asked to switch.
+    fn before_switch(&self, _on: &dyn Packages) {}
+
+    /// Just after a switch of `on` that said it went well.
+    fn after_switch(&self, _on: &dyn Packages) {}
+}
+
+/// Nobody else is there.
+struct Alone;
+
+impl Meanwhile for Alone {}
+
+/// Counts the ways back that really reach the object and lets [`Meanwhile`] act around a switch.
 struct Spy<'a> {
     of: &'a dyn Packages,
     went_back: &'a AtomicUsize,
+    meanwhile: &'a dyn Meanwhile,
 }
 
 impl Packages for Spy<'_> {
@@ -25,7 +40,10 @@ impl Packages for Spy<'_> {
         self.of.state(name)
     }
     fn place(&self, order: &Order<'_>) -> Result<(), Refusal> {
-        self.of.place(order)
+        self.meanwhile.before_switch(self.of);
+        self.of.place(order)?;
+        self.meanwhile.after_switch(self.of);
+        Ok(())
     }
     fn transactions(&self) -> Option<&Transactions> {
         self.of.transactions()
@@ -34,7 +52,12 @@ impl Packages for Spy<'_> {
         self.of.look(order)
     }
     fn place_together(&self, orders: &[Order<'_>]) -> Option<Result<(), Refusal>> {
-        self.of.place_together(orders)
+        self.meanwhile.before_switch(self.of);
+        let at_once = self.of.place_together(orders);
+        if matches!(at_once, Some(Ok(()))) {
+            self.meanwhile.after_switch(self.of);
+        }
+        at_once
     }
     fn go_back(&self, name: &PackageName, to: &State) -> Result<(), Refusal> {
         self.went_back.fetch_add(1, Ordering::SeqCst);
@@ -89,6 +112,18 @@ impl<S: Subject + ?Sized> Run<S> {
         key: &str,
         args: &[(&str, &str)],
     ) -> Result<Applied, Refusal> {
+        self.send_while(&Alone, from, record, key, args)
+    }
+
+    /// [`Self::send_on`] while someone else acts on the system.
+    pub(super) fn send_while(
+        &self,
+        meanwhile: &dyn Meanwhile,
+        from: Option<&Connection>,
+        record: &str,
+        key: &str,
+        args: &[(&str, &str)],
+    ) -> Result<Applied, Refusal> {
         let mut command = Command::new("Package", "Update", key).on(record);
         for (path, text) in args {
             command = command.arg(path, text);
@@ -96,6 +131,7 @@ impl<S: Subject + ?Sized> Run<S> {
         let spy = Spy {
             of: self.subject.packages(),
             went_back: &self.went_back,
+            meanwhile,
         };
         apply(&spy, from, &command)
     }

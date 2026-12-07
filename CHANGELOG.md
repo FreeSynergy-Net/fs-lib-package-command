@@ -8,12 +8,14 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 - Several packages in one run (card INST-MULTI): argument `transaction`, command `package.commit`, `run_on` with a `Connection`, `Bounds` given to the backend, `Together` for one run of the package manager, `fake::transaction_conformance`. Contract: fs-kernel-interfaces dc036fbe.
 - Contract: fs-kernel-interfaces 1c94220f. The SHA-256 of the staged bytes is `Digest::of` of the contract; the crate no longer depends on `sha2`.
+- `transaction_conformance` has three more rules: a withdrawn file that is staged again still cancels, a run that says ok must have arrived, only what the commit switched is put back. A `package.commit` with an argument is refused before it uses the name up.
 - Written with the help of Claude (Anthropic).
 
 ### Deutsch
 
 - Mehrere Pakete in einem Lauf (Karte INST-MULTI): Argument `transaction`, Befehl `package.commit`, `run_on` mit einer `Connection`, `Bounds` als Angabe an das backend, `Together` fuer einen Lauf des Paketverwalters, `fake::transaction_conformance`. Vertrag: fs-kernel-interfaces dc036fbe.
 - Vertrag: fs-kernel-interfaces 1c94220f. Der SHA-256 der bereitgelegten Bytes ist `Digest::of` des Vertrags; die crate haengt nicht mehr an `sha2`.
+- `transaction_conformance` hat drei weitere Regeln: eine zurueckgezogene und neu bereitgelegte Datei bricht trotzdem ab, ein Lauf, der ok sagt, muss angekommen sein, zurueckgestellt wird nur, was der commit umgestellt hat. Ein `package.commit` mit Argument wird abgelehnt, bevor er den Namen verbraucht.
 - Mit Hilfe von Claude (Anthropic) geschrieben.
 
 ## 0.1.0

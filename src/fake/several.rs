@@ -5,6 +5,7 @@ use fs_interfaces::module::{Applied, Refusal};
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, state};
+use super::meanwhile;
 use super::run::{ONE, Run, TWO, there};
 use crate::{Bounds, Connection, State};
 
@@ -245,6 +246,9 @@ const RULES: &[fn(Make<'_>, &mut Report)] = &[
     failing_update,
     cannot_put_back,
     bounded,
+    meanwhile::withdrawn_and_staged_again,
+    meanwhile::said_ok_but_not_there,
+    meanwhile::not_switched_by_the_commit,
 ];
 
 /// Runs every rule of a transaction; `make` gives a fresh subject whose object takes transactions within the bounds.

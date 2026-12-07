@@ -130,7 +130,8 @@ impl Function for Uninstall {
     }
 }
 
-/// `package.commit`: everything noted under the record, in one run. The name is used up, whatever the answer.
+/// `package.commit`: everything noted under the record, in one run. A commit uses the name up, whatever its answer;
+/// a command with an argument is not taken as one.
 struct Commit;
 
 impl Function for Commit {
@@ -145,9 +146,10 @@ impl Function for Commit {
         command: &Command,
     ) -> Result<Applied, Refusal> {
         let name = door::committed(command)?;
+        // a misspelled commit is no commit: it leaves the name as it is
+        door::only(command, &[])?;
         let (open, from) = collecting(on, from)?;
         let items = open.take(name, from)?;
-        door::only(command, &[])?;
         Ok(done(name, &commit::all(on, &items)?))
     }
 }

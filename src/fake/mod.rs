@@ -2,6 +2,7 @@
 //! any bytes. Neither ever belongs in a program.
 
 mod collecting;
+mod meanwhile;
 mod rules;
 mod run;
 mod several;
