@@ -1,7 +1,7 @@
 //! Pattern: Command - one object per command key ([`Function`]); a new one is a new object in [`FUNCTIONS`].
 
 use fs_interfaces::module::{Applied, Context, Refusal};
-use fs_interfaces::object::{ARG_VERSION, Command, Stamped};
+use fs_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence, Stamped};
 
 use crate::refusal::{not_restored, refusal};
 use crate::transaction::Item;
@@ -110,6 +110,24 @@ impl Function for Uninstall {
     }
 }
 
+/// `package.state`: what is there under the record. It changes nothing; a system that cannot be asked answers unknown.
+struct Ask;
+
+impl Function for Ask {
+    fn key(&self) -> &'static str {
+        PACKAGE_STATE
+    }
+
+    fn run(&self, on: &dyn Packages, _: &Context, command: &Command) -> Result<Applied, Refusal> {
+        let name = door::package(command)?;
+        door::only(command, &[])?;
+        let found = on
+            .state(&name)
+            .map_or(Presence::Unknown, |state| state.presence());
+        Ok(done(name.as_str(), &found.reply()))
+    }
+}
+
 /// `package.commit`: everything noted under the record, in one run. A commit uses the name up, whatever its answer;
 /// a command with an argument is not taken as one.
 struct Commit;
@@ -141,6 +159,7 @@ const FUNCTIONS: &[&dyn Function] = &[
     &Restore,
     &Uninstall,
     &Commit,
+    &Ask,
 ];
 
 fn function(key: &str) -> Option<&'static dyn Function> {

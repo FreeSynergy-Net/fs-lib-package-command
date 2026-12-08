@@ -6,6 +6,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### English
 
+- Command `package.state` (contract fs-kernel-interfaces 6441b0b9, 0.6.1): absent, present with its version, or unknown. Every format built on this library serves it.
 - Contract: fs-kernel-interfaces 14ae29a3 (0.6.0). The fields of `Context` are private there: sender, person and actor are read with `person()` / `actor()`, the conformance rules make a second sender with `Context::from_connection`. Rules unchanged.
 - Several packages in one run (card INST-MULTI): argument `transaction`, command `package.commit`, `Bounds` given to the backend, `Together` for one run of the package manager, `fake::transaction_conformance`. Contract: fs-kernel-interfaces dc036fbe.
 - Contract: fs-kernel-interfaces 1c94220f. The SHA-256 of the staged bytes is `Digest::of` of the contract; the crate no longer depends on `sha2`.
@@ -15,6 +16,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### Deutsch
 
+- Befehl `package.state` (Vertrag fs-kernel-interfaces 6441b0b9, 0.6.1): nicht da, da mit Version, oder unbekannt. Jedes Format auf dieser Bibliothek bedient ihn.
 - Vertrag: fs-kernel-interfaces 14ae29a3 (0.6.0). Die Felder von `Context` sind dort privat: Absender, Person und Akteur werden mit `person()` / `actor()` gelesen, die Konformitaetsregeln bauen einen zweiten Absender mit `Context::from_connection`. Regeln unveraendert.
 - Mehrere Pakete in einem Lauf (Karte INST-MULTI): Argument `transaction`, Befehl `package.commit`, `Bounds` als Angabe an das backend, `Together` fuer einen Lauf des Paketverwalters, `fake::transaction_conformance`. Vertrag: fs-kernel-interfaces dc036fbe.
 - Vertrag: fs-kernel-interfaces 1c94220f. Der SHA-256 der bereitgelegten Bytes ist `Digest::of` des Vertrags; die crate haengt nicht mehr an `sha2`.

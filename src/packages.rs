@@ -1,6 +1,7 @@
 //! Pattern: Template Method - the steps ONE format fills ([`Packages`]); the rules around them are in this crate.
 
 use fs_interfaces::module::Refusal;
+use fs_interfaces::object::Presence;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Stage, Staged};
 
@@ -13,6 +14,19 @@ pub enum State {
     Absent,
     /// Installed; `None` when its version cannot be named (not one of ours, or several are there).
     Present(Option<Version>),
+}
+
+impl State {
+    /// What this answers to `package.state`. Installed without one version that can be named is unknown, never absent.
+    #[must_use]
+    pub fn presence(&self) -> Presence {
+        match self {
+            Self::Absent => Presence::Absent,
+            Self::Present(version) => {
+                version.map_or(Presence::Unknown, |v| Presence::present(&v.to_string()))
+            }
+        }
+    }
 }
 
 /// An install or update that passed the door: the proof is for the hash the command named and the bytes were measured
