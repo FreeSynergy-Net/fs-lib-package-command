@@ -6,6 +6,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### English
 
+- Contract: fs-kernel-interfaces 14ae29a3 (0.6.0). The fields of `Context` are private there: sender, person and actor are read with `person()` / `actor()`, the conformance rules make a second sender with `Context::from_connection`. Rules unchanged.
 - Several packages in one run (card INST-MULTI): argument `transaction`, command `package.commit`, `Bounds` given to the backend, `Together` for one run of the package manager, `fake::transaction_conformance`. Contract: fs-kernel-interfaces dc036fbe.
 - Contract: fs-kernel-interfaces 1c94220f. The SHA-256 of the staged bytes is `Digest::of` of the contract; the crate no longer depends on `sha2`.
 - `transaction_conformance` has three more rules: a withdrawn file that is staged again still cancels, a run that says ok must have arrived, only what the commit switched is put back. A `package.commit` with an argument is refused before it uses the name up.
@@ -14,6 +15,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### Deutsch
 
+- Vertrag: fs-kernel-interfaces 14ae29a3 (0.6.0). Die Felder von `Context` sind dort privat: Absender, Person und Akteur werden mit `person()` / `actor()` gelesen, die Konformitaetsregeln bauen einen zweiten Absender mit `Context::from_connection`. Regeln unveraendert.
 - Mehrere Pakete in einem Lauf (Karte INST-MULTI): Argument `transaction`, Befehl `package.commit`, `Bounds` als Angabe an das backend, `Together` fuer einen Lauf des Paketverwalters, `fake::transaction_conformance`. Vertrag: fs-kernel-interfaces dc036fbe.
 - Vertrag: fs-kernel-interfaces 1c94220f. Der SHA-256 der bereitgelegten Bytes ist `Digest::of` des Vertrags; die crate haengt nicht mehr an `sha2`.
 - `transaction_conformance` hat drei weitere Regeln: eine zurueckgezogene und neu bereitgelegte Datei bricht trotzdem ab, ein Lauf, der ok sagt, muss angekommen sein, zurueckgestellt wird nur, was der commit umgestellt hat. Ein `package.commit` mit Argument wird abgelehnt, bevor er den Namen verbraucht.

@@ -2,11 +2,11 @@
 //! connection of the contract (`Context::link`), person and actor of the first note.
 
 use fs_interfaces::module::{Actor, Connection, Context};
-use fs_interfaces::owner::fake::person;
+use fs_interfaces::owner::fake::{person, sample};
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, note, note_as, nothing, state};
-use super::run::{ONE, Run, there, who};
+use super::run::{ONE, Run, caller, there, who};
 use crate::State;
 
 fn commit_as(run: &Case, who: &Context) -> Result<String, String> {
@@ -40,10 +40,14 @@ pub(super) fn untied(make: Make<'_>, report: &mut Report) {
 pub(super) fn same_connection_other_sender(make: Make<'_>, report: &mut Report) {
     let mine = Connection::new();
     let owner = who(Some(&mine));
-    let mut another = owner.clone();
-    another.person = person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-000000000002");
-    let mut bot = owner.clone();
-    bot.actor = Actor::Bot;
+    // a context is made whole: nothing turns an existing one into another sender
+    let another = Context::from_connection(
+        caller(),
+        Actor::Person,
+        person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-000000000002"),
+    )
+    .over(&mine);
+    let bot = Context::from_connection(caller(), Actor::Bot, sample()).over(&mine);
     for (other, rule) in [
         (
             another,

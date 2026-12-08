@@ -15,13 +15,13 @@ fake = ["fs-interfaces/fake"]
 
 [dependencies]
 # The contract crates, pinned to main of fs-kernel-interfaces (all at the same rev: one copy of each in the graph).
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031" }
-fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031" }
-fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031", features = ["measure"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "14ae29a3144658180699abf878027841d6f5639a" }
+fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "14ae29a3144658180699abf878027841d6f5639a" }
+fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "14ae29a3144658180699abf878027841d6f5639a", features = ["measure"] }
 
 [dev-dependencies]
 # The crate itself with the test equipment, so `cargo test` always runs the conformance rules.
 fs-lib-package-command = { path = ".", features = ["fake"] }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "90f14a513ca5f4a774ba82cd3420be1cd8164031", features = ["fake"] }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "14ae29a3144658180699abf878027841d6f5639a", features = ["fake"] }
 # for the stamp of a test command (same pin as fs-interfaces)
 fs-types = { version = "0.1", registry = "freesynergy" }

@@ -78,16 +78,17 @@ impl Packages for Spy<'_> {
     }
 }
 
+/// The system's answer for every seat of these rules.
+pub(super) fn caller() -> Caller {
+    Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    }
+}
+
 /// The context of the sample person, over `from`; without one it carries the empty mark.
 pub(super) fn who(from: Option<&Connection>) -> Context {
-    let who = Context::from_connection(
-        Caller::Connection {
-            system_id: "1000".into(),
-            system_name: None,
-        },
-        Actor::Person,
-        sample(),
-    );
+    let who = Context::from_connection(caller(), Actor::Person, sample());
     match from {
         Some(connection) => who.over(connection),
         None => who,

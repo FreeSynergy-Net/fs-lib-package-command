@@ -41,8 +41,8 @@ impl Open {
     /// Whether `who` is that sender: the same living connection AND the same person AND the same actor.
     fn is_of(&self, who: &Context) -> bool {
         self.by.link().same(who.link())
-            && self.by.person == who.person
-            && self.by.actor == who.actor
+            && self.by.person() == who.person()
+            && self.by.actor() == who.actor()
     }
 }
 
