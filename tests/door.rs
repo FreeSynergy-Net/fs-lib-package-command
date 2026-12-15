@@ -3,15 +3,19 @@
 mod common;
 
 use common::{Bench, stamped};
-use fs_interfaces::object::Command;
+use fs_interfaces::object::Keyed;
 use fs_kernel_signing::Staged;
-use fs_lib_package_command::fake::Shelf;
+use fs_lib_package_command::fake::{Shelf, command};
 use fs_lib_package_command::{run, serves};
 
 const FILE: &[u8] = b"tasks|1.0.0";
 
 fn detail(bench: &Bench, key: &str, record: &str, args: &[(&str, &str)]) -> String {
-    bench.send(key, record, args).unwrap_err().detail
+    bench
+        .send(key, record, args)
+        .unwrap_err()
+        .detail()
+        .to_owned()
 }
 
 #[test]
@@ -34,9 +38,12 @@ fn only_a_plain_name_known_arguments_and_each_once() {
             detail(&bench, key, "tasks", &[("versoin", "1.0.0")]),
             "unknown-argument"
         );
-        let no_record = stamped(Command::new("Package", "Update", key));
+        let no_record = stamped(command("Update", key));
         assert_eq!(
-            run(&bench.object, &no_record).unwrap_err().detail,
+            run(&bench.object, &no_record)
+                .unwrap_err()
+                .detail()
+                .to_owned(),
             "no-record"
         );
     }
@@ -79,7 +86,11 @@ fn only_a_plain_name_known_arguments_and_each_once() {
     }
     assert!(!serves("files.list"));
     assert_eq!(
-        bench.send("files.list", "tasks", &[]).unwrap_err().kind,
+        bench
+            .send("files.list", "tasks", &[])
+            .unwrap_err()
+            .kind()
+            .key(),
         "unsupported"
     );
     assert_eq!(bench.world(|w| (w.installs, w.removes)), (0, 0));
@@ -98,15 +109,12 @@ fn the_stage_is_not_believed_and_the_bytes_are_measured() {
     let send = || detail(&bench, "package.install", "tasks", &args);
     assert_eq!(send(), "not-staged");
     let other = bench.shelf.put(b"tasks|9.9.9").verified().clone();
-    bench
-        .shelf
-        .put_as(digest.clone(), Staged::new(other, FILE.to_vec()));
+    bench.shelf.put_as(
+        digest.clone(),
+        Staged::new(other, b"tasks|9.9.9".to_vec()).unwrap(),
+    );
     assert_eq!(send(), "wrong-proof");
-    let own = bench.shelf.put(FILE).verified().clone();
-    bench
-        .shelf
-        .put_as(digest.clone(), Staged::new(own, b"tasks|6.6.6".to_vec()));
-    assert_eq!(send(), "the bytes are not the ones that were verified");
+    // A stage that holds other bytes than the ones proved cannot be made any more (`Staged::new` refuses it).
     bench.shelf.put(FILE).withdraw();
     assert_eq!(send(), "cancelled");
     assert_eq!(bench.world(|w| (w.installs, w.waiting)), (0, 0));

@@ -12,9 +12,9 @@ use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage, Staged};
-use fs_lib_package_command::fake::{Collecting, Shelf, Subject};
+use fs_lib_package_command::fake::{Collecting, Shelf, Subject, command};
 use fs_lib_package_command::{
-    Bounds, Native, Packages, Prepared, State, SystemFormat, Together, refusal, run,
+    Bounds, Native, Packages, Prepared, State, SystemFormat, Together, failed, run,
 };
 use fs_types::Utc;
 
@@ -74,7 +74,7 @@ impl Prepared for File<'_> {
         let (name, version) = self
             .text
             .split_once('|')
-            .ok_or_else(|| refusal("failed", 500, "unreadable"))?;
+            .ok_or_else(|| failed("unreadable"))?;
         Ok((name.to_owned(), Version::parse(version)))
     }
 
@@ -109,7 +109,7 @@ impl SystemFormat for Pretend {
     fn state(&self, name: &PackageName) -> Result<State, Refusal> {
         let world = self.0.lock().unwrap();
         if world.mute {
-            return Err(refusal("failed", 500, "mute"));
+            return Err(failed("mute"));
         }
         Ok(world
             .get(name.as_str())
@@ -137,7 +137,7 @@ impl SystemFormat for Pretend {
         let mut world = self.0.lock().unwrap();
         world.removes += 1;
         if std::mem::take(&mut world.fail) {
-            return Err(refusal("failed", 500, "boom"));
+            return Err(failed("boom"));
         }
         if !world.deaf {
             world.put(name.as_str(), None);
@@ -186,7 +186,7 @@ impl Bench {
     }
 
     pub fn send(&self, key: &str, record: &str, args: &[(&str, &str)]) -> Result<Applied, Refusal> {
-        let mut command = Command::new("Package", "Update", key).on(record);
+        let mut command = command("Update", key).on(record);
         for (path, text) in args {
             command = command.arg(path, text);
         }
@@ -199,7 +199,7 @@ impl Bench {
         let args = [("version", version), ("digest", digest.as_str())];
         self.send("package.update", "tasks", &args)
             .map(|_| ())
-            .map_err(|r| r.detail)
+            .map_err(|r| r.detail().to_owned())
     }
 
     pub fn update(&self, version: &str) -> Result<(), String> {
@@ -210,7 +210,7 @@ impl Bench {
         let args: Vec<_> = previous.iter().map(|v| ("version", *v)).collect();
         self.send("package.restore", "tasks", &args)
             .map(|_| ())
-            .map_err(|r| r.detail)
+            .map_err(|r| r.detail().to_owned())
     }
 }
 

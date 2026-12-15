@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_interfaces::module::{Actor, Applied, Caller, Connection, Context, Refusal};
-use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Command};
+use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, CheckedName, Command, CommandKey, KindName};
 use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Stage;
@@ -87,6 +87,20 @@ pub(super) fn caller() -> Caller {
 }
 
 /// The context of the sample person, over `from`; without one it carries the empty mark.
+/// A command of the kind `Package`: the activity (`Update`, `Question`) and the command key (`package.update`).
+///
+/// # Panics
+/// When `key` is no command key: a test names its keys correctly.
+#[must_use]
+pub fn command(activity: &str, key: &str) -> Command {
+    let kind = KindName::parse("Package").expect("Package is a kind name");
+    Command::new(
+        kind,
+        activity,
+        &CommandKey::parse(key).expect("a command key"),
+    )
+}
+
 pub(super) fn who(from: Option<&Connection>) -> Context {
     let who = Context::from_connection(caller(), Actor::Person, sample());
     match from {
@@ -153,7 +167,7 @@ impl<S: Subject + ?Sized> Run<S> {
         key: &str,
         args: &[(&str, &str)],
     ) -> Result<Applied, Refusal> {
-        let mut command = Command::new("Package", "Update", key).on(record);
+        let mut command = command("Update", key).on(record);
         for (path, text) in args {
             command = command.arg(path, text);
         }

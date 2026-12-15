@@ -3,6 +3,7 @@
 mod common;
 
 use common::Bench;
+use fs_interfaces::object::Keyed;
 use fs_kernel_catalogs::software::Version;
 use fs_lib_package_command::State;
 use fs_lib_package_command::fake::Shelf;
@@ -61,7 +62,7 @@ fn a_system_that_cannot_be_asked_or_a_cancel_starts_nothing() {
     let digest = Shelf::digest(b"tasks|1.0.0");
     let args = [("version", "1.0.0"), ("digest", digest.as_str())];
     let told = bench.send("package.update", "tasks", &args).unwrap_err();
-    assert_eq!(told.kind, "cancelled");
+    assert_eq!(told.kind().key(), "cancelled");
     assert_eq!(bench.world(|w| (w.installs, w.waiting)), (0, 0));
     assert_eq!(bench.fact(), None);
 }

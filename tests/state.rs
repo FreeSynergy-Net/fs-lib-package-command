@@ -12,6 +12,7 @@ use fs_interfaces::object::{
 };
 use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::Version;
+use fs_lib_package_command::fake::command;
 use fs_lib_package_command::{State, run, serves};
 use fs_types::Utc;
 
@@ -58,7 +59,7 @@ fn now<T>(work: impl Future<Output = T>) -> T {
 fn the_rows_of_the_contract_hold() {
     let backend = Backend(Bench::new());
     backend.0.system.0.lock().unwrap().installed = Some(Version::new(1, 0, 0));
-    let on = |name: &str| Command::new("Package", "Question", PACKAGE_STATE).on(name);
+    let on = |name: &str| command("Question", PACKAGE_STATE).on(name);
     let (absent, there) = (ask(on("nothing")), ask(on("tasks")));
     let argued = ask(on("tasks").arg("version", "1.0.0"));
     let case = StateCase::new(&absent, &there, "1.0.0", &argued);

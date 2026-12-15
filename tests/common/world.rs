@@ -2,7 +2,7 @@
 
 use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::Version;
-use fs_lib_package_command::{State, refusal};
+use fs_lib_package_command::{State, failed};
 
 use super::World;
 
@@ -34,14 +34,14 @@ impl World {
         if let Some(left) = self.fail_after {
             self.fail_after = left.checked_sub(1);
             if left == 0 {
-                return Err(refusal("failed", 500, "boom"));
+                return Err(failed("boom"));
             }
         }
         if std::mem::take(&mut self.fail) {
             if let Some(half) = self.half {
                 self.put(name, Some(half));
             }
-            return Err(refusal("failed", 500, "boom"));
+            return Err(failed("boom"));
         }
         let lands = match &self.lands {
             Some(State::Absent) => None,

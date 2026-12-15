@@ -4,12 +4,12 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use fs_interfaces::module::{Applied, Connection, Refusal};
-use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Command};
+use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Keyed};
 use fs_kernel_signing::Digest;
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, package, state};
-use super::run::{Meanwhile, ONE, OTHER, Run, there, who};
+use super::run::{Meanwhile, ONE, OTHER, Run, command, there, who};
 use crate::functions::apply;
 use crate::{Packages, State};
 
@@ -44,7 +44,8 @@ pub(super) fn withdrawn_and_staged_again(make: Make<'_>, report: &mut Report) {
         "the subject stages a file again",
     );
     report.check(
-        commit(&run, Some(&mine), "t").is_err_and(|r| r.kind == "cancelled") && nothing(&run),
+        commit(&run, Some(&mine), "t").is_err_and(|r| r.kind().key() == "cancelled")
+            && nothing(&run),
         "a file withdrawn after its note cancels the whole commit, even staged again",
     );
 }
@@ -83,7 +84,7 @@ impl Meanwhile for Intrudes {
         if self.done.swap(true, Ordering::SeqCst) {
             return;
         }
-        let command = Command::new("Package", "Update", "package.update")
+        let command = command("Update", "package.update")
             .on(NAMES[2])
             .arg(ARG_VERSION, &OTHER.to_string())
             .arg(ARG_DIGEST, self.digest.as_str());
@@ -108,7 +109,7 @@ pub(super) fn not_switched_by_the_commit(make: Make<'_>, report: &mut Report) {
     );
     report.check(
         told.is_err_and(|r| {
-            r.kind == "failed" && r.detail.contains(&format!("{}={OTHER}", NAMES[2]))
+            r.kind().key() == "failed" && r.detail().contains(&format!("{}={OTHER}", NAMES[2]))
         }),
         "what stays other than before is told",
     );

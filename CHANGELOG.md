@@ -6,6 +6,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### English
 
+- 0.2.0 (breaking, pre-V1 working version, only lightly tested, may change): ported to the 0.7.0 contracts (registry crates, `fs-kernel-interfaces` 0.7.0 behind `fs-interfaces`). No 0.6 compatibility layer. `Refusal` is built with `Refusal::from_wire` (its fields are private now). A run that failed is `failed` with status 502 (new `failed()`), not 500: the contract drops the detail of every 500, and `not-put-back: ...` must still be told. `invalid` is 422, as in the contract. `fake::command` builds a `Package` command. The test stage `Shelf` puts only bytes that match their proof (`Staged::new` is checked now), so the test of a stage with other bytes than proved is gone: it cannot be built any more. rust-version 1.95.
 - Contract: fs-kernel-interfaces c4c42e60 (v0.6.1). Pin only, no code change.
 - Command `package.state` (contract fs-kernel-interfaces 6441b0b9, 0.6.1): absent, present with its version, or unknown. Every format built on this library serves it.
 - Contract: fs-kernel-interfaces 14ae29a3 (0.6.0). The fields of `Context` are private there: sender, person and actor are read with `person()` / `actor()`, the conformance rules make a second sender with `Context::from_connection`. Rules unchanged.
@@ -17,6 +18,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### Deutsch
 
+- 0.2.0 (bricht, Arbeitsstand vor V1, nur leicht getestet): auf die 0.7.0-Verträge umgestellt, keine 0.6-Kompatibilitätsschicht. Ein gescheiterter Lauf ist `failed` mit Status 502 statt 500 (der Vertrag lässt bei 500 das Detail weg). rust-version 1.95.
 - Vertrag: fs-kernel-interfaces c4c42e60 (v0.6.1). Nur der Pin, kein Code geaendert.
 - Befehl `package.state` (Vertrag fs-kernel-interfaces 6441b0b9, 0.6.1): nicht da, da mit Version, oder unbekannt. Jedes Format auf dieser Bibliothek bedient ihn.
 - Vertrag: fs-kernel-interfaces 14ae29a3 (0.6.0). Die Felder von `Context` sind dort privat: Absender, Person und Akteur werden mit `person()` / `actor()` gelesen, die Konformitaetsregeln bauen einen zweiten Absender mit `Context::from_connection`. Regeln unveraendert.

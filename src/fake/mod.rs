@@ -11,5 +11,6 @@ mod shelf;
 
 pub use collecting::Collecting;
 pub use rules::{Report, Subject, conformance};
+pub use run::command;
 pub use several::transaction_conformance;
 pub use shelf::Shelf;

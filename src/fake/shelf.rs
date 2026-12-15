@@ -5,7 +5,10 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_interfaces::object::Keyed;
-use fs_kernel_signing::{Digest, Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest};
+use fs_kernel_signing::{
+    CheckedName, Digest, Fingerprint, Purpose, Stage, Staged, Verified, Verifier, VerifyError,
+    VerifyRequest,
+};
 
 struct Signer;
 
@@ -17,7 +20,12 @@ impl Keyed for Signer {
 
 impl Verifier for Signer {
     fn verify(&self, request: &VerifyRequest<'_>) -> Result<Verified, VerifyError> {
-        Verified::by(self, request.digest.clone(), "TEST".into()).ok_or(VerifyError::Missing)
+        Verified::by(
+            self,
+            request.digest.clone(),
+            Fingerprint::parse(&"0".repeat(40)).expect("a fingerprint"),
+        )
+        .ok_or(VerifyError::Missing)
     }
 }
 
@@ -44,9 +52,12 @@ impl Shelf {
     /// Never: the test signer vouches for every hash.
     pub fn put(&self, bytes: &[u8]) -> Arc<Staged> {
         let digest = Self::digest(bytes);
-        let request = VerifyRequest::new(Path::new("test"), &digest);
+        let purpose = Purpose::parse("package").expect("a purpose");
+        let request = VerifyRequest::new(Path::new("test"), &digest, &purpose);
         let proof = Signer.verify(&request).expect("the test signer vouches");
-        self.put_as(digest, Staged::new(proof, bytes.to_vec()))
+        let staged = Staged::new(proof, bytes.to_vec())
+            .expect("the test signer vouches for the hash of these bytes");
+        self.put_as(digest, staged)
     }
 
     /// Takes away what waits under `digest`.

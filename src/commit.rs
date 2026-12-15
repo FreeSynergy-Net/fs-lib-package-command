@@ -5,7 +5,7 @@ use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::PackageName;
 
 use crate::door::{self, Checked};
-use crate::refusal::{cancelled, refusal};
+use crate::refusal::{cancelled, failed};
 use crate::transaction::Item;
 use crate::{Order, Packages, State};
 
@@ -83,7 +83,7 @@ fn arrived(on: &dyn Packages, orders: &[Order<'_>]) -> Result<(), Refusal> {
     if orders.iter().all(there) {
         Ok(())
     } else {
-        Err(refusal("failed", 500, "not-as-asked"))
+        Err(failed("not-as-asked"))
     }
 }
 
@@ -127,5 +127,5 @@ fn put_back(on: &dyn Packages, orders: &[Order<'_>], start: &[Start], why: Refus
         };
         (o.name(), at)
     }));
-    refusal("failed", 500, &format!("not-put-back: {stands}"))
+    failed(&format!("not-put-back: {stands}"))
 }

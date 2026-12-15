@@ -12,7 +12,7 @@ use crate::State;
 fn commit_as(run: &Case, who: &Context) -> Result<String, String> {
     run.send_as(who, "t", "package.commit", &[])
         .map(|a| a.text)
-        .map_err(|r| r.detail)
+        .map_err(|r| r.detail().to_owned())
 }
 
 /// A sender tied to no connection gets no transaction.
@@ -21,12 +21,12 @@ pub(super) fn untied(make: Make<'_>, report: &mut Report) {
     let refused = |detail: &str| detail == "no-connection";
     let noted = note(&run, None, "t", NAMES[0], ONE).1;
     report.check(
-        noted.is_err_and(|r| refused(&r.detail)),
+        noted.is_err_and(|r| refused(r.detail())),
         "a sender with the empty mark notes nothing",
     );
     let mine = Connection::new();
     report.check(
-        commit(&run, Some(&mine), "t").is_err_and(|r| r.detail == "no-transaction"),
+        commit(&run, Some(&mine), "t").is_err_and(|r| r.detail() == "no-transaction"),
         "the refused note opened no transaction",
     );
     let _ = note(&run, Some(&mine), "t", NAMES[0], ONE);
@@ -81,7 +81,7 @@ pub(super) fn dead_link(make: Make<'_>, report: &mut Report) {
     report.check(
         note_as(&run, &kept, "u", NAMES[1], ONE)
             .1
-            .is_err_and(|r| r.detail == "no-connection"),
+            .is_err_and(|r| r.detail() == "no-connection"),
         "a dead link notes nothing",
     );
     report.check(
@@ -90,7 +90,7 @@ pub(super) fn dead_link(make: Make<'_>, report: &mut Report) {
     );
     let next = Connection::new();
     report.check(
-        commit(&run, Some(&next), "t").is_err_and(|r| r.detail == "no-transaction"),
+        commit(&run, Some(&next), "t").is_err_and(|r| r.detail() == "no-transaction"),
         "a transaction ends with its connection",
     );
     report.check(

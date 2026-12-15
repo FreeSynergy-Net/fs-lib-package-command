@@ -9,7 +9,7 @@ use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Stage;
 
-use crate::refusal::{cancelled, not_restored, refusal};
+use crate::refusal::{cancelled, failed, not_restored, refusal};
 use crate::{Bounds, Order, Packages, State, Transactions};
 
 /// Pattern: Strategy - one format whose packages the system keeps.
@@ -120,7 +120,7 @@ impl<F: SystemFormat> Native<F> {
         self.format.remove(name)?;
         match self.format.state(name) {
             Ok(State::Absent) => Ok(()),
-            _ => Err(refusal("failed", 500, "not-as-asked")),
+            _ => Err(failed("not-as-asked")),
         }
     }
 
@@ -141,10 +141,7 @@ impl<F: SystemFormat> Native<F> {
             .collect::<Result<Vec<_>, _>>()?;
         let operands = files
             .iter()
-            .map(|f| {
-                f.operand()
-                    .ok_or_else(|| refusal("failed", 500, "no-operand"))
-            })
+            .map(|f| f.operand().ok_or_else(|| failed("no-operand")))
             .collect::<Result<Vec<_>, _>>()?;
         if orders.iter().any(|o| o.staged().withdrawn()) {
             return Err(cancelled());
@@ -185,7 +182,7 @@ impl<F: SystemFormat> Packages for Native<F> {
         match file.install() {
             Ok(()) => match self.format.state(name) {
                 Ok(State::Present(Some(now))) if now == version => Ok(()),
-                _ => Err(refusal("failed", 500, "not-as-asked")),
+                _ => Err(failed("not-as-asked")),
             },
             Err(refused) => {
                 // a run that changed nothing leaves the earlier fact; one that did, or cannot be asked about, keeps the new

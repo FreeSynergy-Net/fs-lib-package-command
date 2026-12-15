@@ -23,5 +23,5 @@ pub mod fake;
 pub use functions::{run, serves};
 pub use native::{Native, Prepared, SystemFormat, Together};
 pub use packages::{Order, Packages, State};
-pub use refusal::refusal;
+pub use refusal::{failed, refusal};
 pub use transaction::{Bounds, Transactions};

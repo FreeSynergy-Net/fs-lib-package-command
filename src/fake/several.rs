@@ -2,6 +2,7 @@
 //! ([`transaction_conformance`]).
 
 use fs_interfaces::module::{Applied, Connection, Refusal};
+use fs_interfaces::object::Keyed;
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, state};
@@ -89,7 +90,7 @@ fn checked_again(make: Make<'_>, report: &mut Report) {
         }
         let told = commit(&run, Some(&mine), "t");
         report.check(
-            told.is_err_and(|r| !withdraw || r.kind == "cancelled") && nothing(&run),
+            told.is_err_and(|r| !withdraw || r.kind().key() == "cancelled") && nothing(&run),
             "a file withdrawn or gone after its note stops the whole commit",
         );
         report.check(
@@ -126,8 +127,8 @@ fn honest(
             State::Present(Some(v)) => v.to_string(),
             State::Present(None) => "unknown".to_owned(),
         };
-        refused.kind == "failed"
-            && refused.detail.contains(&format!("{name}={at}"))
+        refused.kind().key() == "failed"
+            && refused.detail().contains(&format!("{name}={at}"))
             && fact(run, name).as_ref() == Some(before)
     })
 }
@@ -186,7 +187,7 @@ fn cannot_put_back(make: Make<'_>, report: &mut Report) {
     run.subject.fail_after(2);
     let told = commit(&run, Some(&mine), "t");
     report.check(
-        told.as_ref().is_err_and(|r| r.kind == "failed")
+        told.as_ref().is_err_and(|r| r.kind().key() == "failed")
             && honest(&run, &told, &State::Absent, None),
         "what cannot be put back is told per package",
     );
