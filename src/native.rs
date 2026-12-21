@@ -10,7 +10,7 @@ use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::Stage;
 
 use crate::refusal::{cancelled, failed, not_restored, refusal};
-use crate::{Bounds, Order, Packages, State, Transactions};
+use crate::{Bounds, Order, Packages, Running, State, Transactions};
 
 /// Pattern: Strategy - one format whose packages the system keeps.
 pub trait SystemFormat: Send + Sync {
@@ -35,6 +35,14 @@ pub trait SystemFormat: Send + Sync {
     /// # Errors
     /// The package manager did not do it.
     fn remove(&self, name: &PackageName) -> Result<(), Refusal>;
+
+    /// Whether a program of the installed package `name` runs now; the default cannot say.
+    ///
+    /// # Errors
+    /// The system cannot be asked.
+    fn running(&self, _name: &PackageName) -> Result<Running, Refusal> {
+        Ok(Running::Unknown)
+    }
 
     /// How this system installs several files in ONE run; `None`: it cannot.
     fn together(&self) -> Option<&dyn Together> {
@@ -165,6 +173,10 @@ impl<F: SystemFormat> Packages for Native<F> {
 
     fn state(&self, name: &PackageName) -> Result<State, Refusal> {
         self.format.state(name)
+    }
+
+    fn running(&self, name: &PackageName) -> Result<Running, Refusal> {
+        self.format.running(name)
     }
 
     /// The file must hold what the command names BEFORE the package manager sees it, and the system must be at that

@@ -5,7 +5,7 @@ use fs_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence, Stamp
 
 use crate::refusal::{not_restored, refusal};
 use crate::transaction::Item;
-use crate::{Packages, State, Transactions, commit, door};
+use crate::{Packages, Running, State, Transactions, commit, door};
 
 fn done(name: &str, text: &str) -> Applied {
     let mut done = Applied::default();
@@ -128,6 +128,22 @@ impl Function for Ask {
     }
 }
 
+/// `package.running`: whether a program of the package runs now. It changes nothing; what cannot be asked is unknown.
+struct Use;
+
+impl Function for Use {
+    fn key(&self) -> &'static str {
+        "package.running"
+    }
+
+    fn run(&self, on: &dyn Packages, _: &Context, command: &Command) -> Result<Applied, Refusal> {
+        let name = door::package(command)?;
+        door::only(command, &[])?;
+        let found = on.running(&name).unwrap_or(Running::Unknown);
+        Ok(done(name.as_str(), found.reply()))
+    }
+}
+
 /// `package.commit`: everything noted under the record, in one run. A commit uses the name up, whatever its answer;
 /// a command with an argument is not taken as one.
 struct Commit;
@@ -160,6 +176,7 @@ const FUNCTIONS: &[&dyn Function] = &[
     &Uninstall,
     &Commit,
     &Ask,
+    &Use,
 ];
 
 fn function(key: &str) -> Option<&'static dyn Function> {

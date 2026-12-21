@@ -14,7 +14,7 @@ use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Digest, Stage, Staged};
 use fs_lib_package_command::fake::{Collecting, Shelf, Subject, command};
 use fs_lib_package_command::{
-    Bounds, Native, Packages, Prepared, State, SystemFormat, Together, failed, run,
+    Bounds, Native, Packages, Prepared, Running, State, SystemFormat, Together, failed, run,
 };
 use fs_types::Utc;
 
@@ -42,6 +42,8 @@ pub struct World {
     pub half: Option<Version>,
     /// The system cannot be asked.
     pub mute: bool,
+    /// What the system says to "does a program of the package run": `None` says nothing (the format's default).
+    pub running: Option<Running>,
     /// The system cannot be asked any more after the next install.
     pub mute_after: bool,
     /// Withdrawn while the file is read.
@@ -114,6 +116,14 @@ impl SystemFormat for Pretend {
         Ok(world
             .get(name.as_str())
             .map_or(State::Absent, |v| State::Present(Some(v))))
+    }
+
+    fn running(&self, _: &PackageName) -> Result<Running, Refusal> {
+        let world = self.0.lock().unwrap();
+        if world.mute {
+            return Err(failed("mute"));
+        }
+        Ok(world.running.unwrap_or(Running::Unknown))
     }
 
     fn prepare<'a>(

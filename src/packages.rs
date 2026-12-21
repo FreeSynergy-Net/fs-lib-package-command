@@ -5,7 +5,7 @@ use fs_interfaces::object::Presence;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Stage, Staged};
 
-use crate::Transactions;
+use crate::{Running, Transactions};
 
 /// What is there under a package name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -79,6 +79,15 @@ pub trait Packages: Send + Sync {
     /// # Errors
     /// It cannot be asked: that is never answered as [`State::Absent`].
     fn state(&self, name: &PackageName) -> Result<State, Refusal>;
+
+    /// Whether a program of `name` runs now (`package.running`). A format that cannot say answers [`Running::Unknown`], which is
+    /// the default: nothing is read as "not running" that was not looked at.
+    ///
+    /// # Errors
+    /// It cannot be asked.
+    fn running(&self, _name: &PackageName) -> Result<Running, Refusal> {
+        Ok(Running::Unknown)
+    }
 
     /// Switches to the ordered version AND keeps what it replaces as the fact of the way back. When the fact cannot be
     /// kept, nothing is switched; a switch that fails and changes nothing leaves the earlier fact.

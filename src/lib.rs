@@ -15,6 +15,7 @@ mod functions;
 mod native;
 mod packages;
 mod refusal;
+mod running;
 mod transaction;
 
 #[cfg(feature = "fake")]
@@ -24,4 +25,5 @@ pub use functions::{run, serves};
 pub use native::{Native, Prepared, SystemFormat, Together};
 pub use packages::{Order, Packages, State};
 pub use refusal::{failed, refusal};
+pub use running::Running;
 pub use transaction::{Bounds, Transactions};
