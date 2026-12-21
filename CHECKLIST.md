@@ -19,3 +19,6 @@ What is left to complete THIS repo (see the central checklist for items that cha
 - [ ] 21.12. Transaction lock duty: caller must hold the locks of every package in a transaction · the commit command does not name the packages, so the caller must lock them all during the commit
 - [ ] 21.12. Write that fails halfway is not proven · a write that fails halfway relies on tempfile's drop and is untested; only an unusable folder is tested
 - [ ] 21.12. Create the new library repos fs-lib-package-command and fs-lib-system-program with a basic setup (32 decided); only system-program has a main commit so far, and the release signing rules wait until the first tag · proposed repo: fs-lib-package-command, fs-lib-system-program
+- [ ] 21.12. Move to 0.7.0 of the signing and catalog kernels · the staging result is now a result and needs the measure feature, the fetch takes a memory object, the freshness signature changes and the no-expiry refusal is new
+- [ ] 21.12. Port to fs-kernel-interfaces 0.6.0 · the local gate doors are red (also on main)
+- [ ] 21.12. Way back for native packages is lost on process restart · the restore fact is kept in memory, so a restart loses it (fails closed)
