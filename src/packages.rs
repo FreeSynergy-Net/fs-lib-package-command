@@ -5,7 +5,7 @@ use fs_interfaces::object::Presence;
 use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_signing::{Stage, Staged};
 
-use crate::{Running, Transactions};
+use crate::{Launch, Running, Transactions};
 
 /// What is there under a package name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +87,15 @@ pub trait Packages: Send + Sync {
     /// It cannot be asked.
     fn running(&self, _name: &PackageName) -> Result<Running, Refusal> {
         Ok(Running::Unknown)
+    }
+
+    /// The program of the installed package `name` that a person may start, found by the system among the package's own files; `None`:
+    /// nothing to start, or this format cannot say. Never built from anything a caller names.
+    ///
+    /// # Errors
+    /// It cannot be asked.
+    fn launchable(&self, _name: &PackageName) -> Result<Option<Launch>, Refusal> {
+        Ok(None)
     }
 
     /// Switches to the ordered version AND keeps what it replaces as the fact of the way back. When the fact cannot be

@@ -1,0 +1,66 @@
+//! `package.launchable`: the program of an installed package a person may start. Only what the system found is named; nothing a caller
+//! says is part of it.
+//! Pattern: Adapter - the pretended system behind the command of the library.
+mod common;
+
+use std::path::Path;
+
+use common::Bench;
+use fs_interfaces::module::{Actor, Caller, Context};
+use fs_interfaces::object::{Command, Stamped};
+use fs_interfaces::owner::fake::sample;
+use fs_lib_package_command::fake::command;
+use fs_lib_package_command::{Launch, run, serves};
+use fs_types::Utc;
+
+fn stamp(command: Command) -> Stamped {
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    let who = Context::from_connection(caller, Actor::Person, sample());
+    command.stamped_by_connection(who, Utc::from_millis(0))
+}
+
+fn answer(bench: &Bench) -> String {
+    let ask = command("Question", "package.launchable").on("tasks");
+    run(&bench.object, &stamp(ask))
+        .expect("a question is answered")
+        .text
+}
+
+#[test]
+fn an_absolute_clean_path_makes_a_launch_nothing_else_does() {
+    assert!(Launch::of(Path::new("/usr/bin/fs-tasks")).is_some());
+    for bad in [
+        "fs-tasks",
+        "bin/fs-tasks",
+        "/usr/../bin/fs-tasks",
+        "/usr/./bin/x",
+        "/usr/bin/a\nb",
+        "",
+    ] {
+        assert!(Launch::of(Path::new(bad)).is_none(), "{bad:?}");
+    }
+}
+
+#[test]
+fn the_command_names_what_the_system_found_or_none() {
+    assert!(serves("package.launchable"));
+    let bench = Bench::new();
+    assert_eq!(answer(&bench), "none");
+    bench.system.0.lock().unwrap().launch = Launch::of(Path::new("/usr/bin/fs-tasks"));
+    assert_eq!(answer(&bench), "launch /usr/bin/fs-tasks");
+}
+
+#[test]
+fn a_system_that_cannot_be_asked_answers_none_never_a_guess_and_the_question_takes_no_argument() {
+    let bench = Bench::new();
+    bench.system.0.lock().unwrap().launch = Launch::of(Path::new("/usr/bin/fs-tasks"));
+    bench.system.0.lock().unwrap().mute = true;
+    assert_eq!(answer(&bench), "none");
+    let with = command("Question", "package.launchable")
+        .on("tasks")
+        .arg("path", "/bin/sh");
+    assert!(run(&bench.object, &stamp(with)).is_err());
+}

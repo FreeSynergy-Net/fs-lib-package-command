@@ -5,7 +5,7 @@ use fs_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence, Stamp
 
 use crate::refusal::{not_restored, refusal};
 use crate::transaction::Item;
-use crate::{Packages, Running, State, Transactions, commit, door};
+use crate::{Launch, Packages, Running, State, Transactions, commit, door};
 
 fn done(name: &str, text: &str) -> Applied {
     let mut done = Applied::default();
@@ -144,6 +144,26 @@ impl Function for Use {
     }
 }
 
+/// `package.launchable`: the program of the package a person may start (`launch <path>`), or `none`. It changes nothing and takes only
+/// the package; a system that cannot be asked answers `none`, never a guess.
+struct Find;
+
+impl Function for Find {
+    fn key(&self) -> &'static str {
+        "package.launchable"
+    }
+
+    fn run(&self, on: &dyn Packages, _: &Context, command: &Command) -> Result<Applied, Refusal> {
+        let name = door::package(command)?;
+        door::only(command, &[])?;
+        let text = match on.launchable(&name) {
+            Ok(Some(launch)) => launch.reply(),
+            Ok(None) | Err(_) => Launch::NONE.to_owned(),
+        };
+        Ok(done(name.as_str(), &text))
+    }
+}
+
 /// `package.commit`: everything noted under the record, in one run. A commit uses the name up, whatever its answer;
 /// a command with an argument is not taken as one.
 struct Commit;
@@ -177,6 +197,7 @@ const FUNCTIONS: &[&dyn Function] = &[
     &Commit,
     &Ask,
     &Use,
+    &Find,
 ];
 
 fn function(key: &str) -> Option<&'static dyn Function> {

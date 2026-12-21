@@ -12,6 +12,7 @@
 mod commit;
 mod door;
 mod functions;
+mod launch;
 mod native;
 mod packages;
 mod refusal;
@@ -22,6 +23,7 @@ mod transaction;
 pub mod fake;
 
 pub use functions::{run, serves};
+pub use launch::Launch;
 pub use native::{Native, Prepared, SystemFormat, Together};
 pub use packages::{Order, Packages, State};
 pub use refusal::{failed, refusal};
