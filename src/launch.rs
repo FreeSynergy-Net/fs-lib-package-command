@@ -12,12 +12,15 @@ impl Launch {
     #[must_use]
     pub fn of(path: &Path) -> Option<Self> {
         let text = path.to_str()?;
-        // `Path::components` drops a `.` in the middle, so the text itself is split: no `.`, `..` or empty part
+        // `Path::components` drops a `.` in the middle, so the text itself is split at the separators of the platform (`/` on Unix,
+        // `/` and `\` on Windows): no `.`, `..` or empty part. A leading separator is the root, not an empty part.
+        let mut parts = text.split(std::path::is_separator);
+        if text.starts_with(std::path::is_separator) {
+            parts.next();
+        }
         let plain = path.is_absolute()
             && !text.chars().any(char::is_control)
-            && text[1..]
-                .split('/')
-                .all(|part| !part.is_empty() && part != "." && part != "..");
+            && parts.all(|part| !part.is_empty() && part != "." && part != "..");
         plain.then(|| Self(path.to_owned()))
     }
 
