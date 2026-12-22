@@ -7,16 +7,16 @@ use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::sync::{Arc, Mutex};
 
-use fs_interfaces::module::{Actor, Applied, Caller, Connection, Context as Who, Refusal};
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::{Actor, Applied, Caller, Connection, Context as Who, Refusal};
+use fs_kernel_interfaces::object::{Command, Stamped};
+use fs_kernel_interfaces::owner::fake::sample;
 use fs_kernel_signing::{Digest, Stage, Staged};
+use fs_kernel_types::Utc;
 use fs_lib_package_command::fake::{Collecting, Shelf, Subject, command};
 use fs_lib_package_command::{
     Bounds, Launch, Native, Packages, Prepared, Running, State, SystemFormat, Together, failed, run,
 };
-use fs_types::Utc;
 
 /// What the pretended system has and does. The bytes of a pretended package are `name|version`.
 #[derive(Default)]

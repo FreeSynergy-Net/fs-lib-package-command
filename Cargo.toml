@@ -1,27 +1,27 @@
 [package]
 name = "fs-lib-package-command"
 description = "FreeSynergy library: what a package command of the os contract means and the rules around it (door, proof, way back, file is what was asked)"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-lib-package-command"
 rust-version = "1.95"
-publish = false
+publish = ["freesynergy"]
 
 [features]
 # Test equipment: the conformance run for every format and a stage that vouches for any bytes. Off by default.
-fake = ["fs-interfaces/fake"]
+fake = ["fs-kernel-interfaces/fake"]
 
 [dependencies]
 # The contract crates, from the registry (all at the same version: one copy of each in the graph).
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-catalogs = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-signing = { version = "0.7.0", registry = "freesynergy", features = ["measure"] }
+fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
+fs-kernel-catalogs = { version = "0.8", registry = "freesynergy" }
+fs-kernel-signing = { version = "0.8", registry = "freesynergy", features = ["measure"] }
 
 [dev-dependencies]
 # The crate itself with the test equipment, so `cargo test` always runs the conformance rules.
 fs-lib-package-command = { path = ".", features = ["fake"] }
-fs-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["conformance", "fake"] }
-# for the stamp of a test command (same pin as fs-interfaces)
-fs-types = { version = "0.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8", registry = "freesynergy", features = ["conformance", "fake"] }
+# for the stamp of a test command (same pin as fs-kernel-interfaces)
+fs-kernel-types = { version = "0.2", registry = "freesynergy" }

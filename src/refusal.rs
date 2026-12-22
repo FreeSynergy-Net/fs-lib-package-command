@@ -1,6 +1,6 @@
 //! Pattern: Factory Method - the refusals of the os contract are made in one place.
 
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::Refusal;
 
 /// The refusal `kind` with its status and a short detail.
 #[must_use]

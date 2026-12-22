@@ -3,7 +3,7 @@
 mod common;
 
 use common::{Bench, stamped};
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::object::Keyed;
 use fs_kernel_signing::Staged;
 use fs_lib_package_command::fake::{Shelf, command};
 use fs_lib_package_command::{run, serves};

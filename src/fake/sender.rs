@@ -1,8 +1,8 @@
 //! Pattern: Template Method - rules about WHO a transaction belongs to, run by [`super::transaction_conformance`]: the
 //! connection of the contract (`Context::link`), person and actor of the first note.
 
-use fs_interfaces::module::{Actor, Connection, Context};
-use fs_interfaces::owner::fake::{person, sample};
+use fs_kernel_interfaces::module::{Actor, Connection, Context};
+use fs_kernel_interfaces::owner::fake::{person, sample};
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, note, note_as, nothing, state};

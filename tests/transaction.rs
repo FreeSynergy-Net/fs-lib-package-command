@@ -6,8 +6,8 @@
 mod common;
 
 use common::{Bench, stamped_over};
-use fs_interfaces::module::{Applied, Connection, Refusal};
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::module::{Applied, Connection, Refusal};
+use fs_kernel_interfaces::object::Keyed;
 use fs_kernel_signing::Stage;
 use fs_lib_package_command::fake::{Shelf, command};
 use fs_lib_package_command::{Native, run, serves};

@@ -1,8 +1,8 @@
 //! Pattern: Unit of Work (the commit) - every item is checked again, all are switched, and when not all arrive what was
 //! switched is put back. ONE implementation for every format.
 
-use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::PackageName;
+use fs_kernel_interfaces::module::Refusal;
 
 use crate::door::{self, Checked};
 use crate::refusal::{cancelled, failed};

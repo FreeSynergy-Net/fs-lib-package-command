@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Command};
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Command};
 use fs_kernel_signing::{Digest, Stage, Staged};
 
 use crate::Order;

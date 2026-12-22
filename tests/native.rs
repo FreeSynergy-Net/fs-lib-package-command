@@ -3,8 +3,8 @@
 mod common;
 
 use common::Bench;
-use fs_interfaces::object::Keyed;
 use fs_kernel_catalogs::software::Version;
+use fs_kernel_interfaces::object::Keyed;
 use fs_lib_package_command::State;
 use fs_lib_package_command::fake::Shelf;
 

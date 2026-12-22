@@ -1,4 +1,4 @@
-# Runs fmt, clippy (pedantic), tests and the coding rules on every push (fs-release caller, pinned).
+# Copy to <repo>/.github/workflows/check.yml - runs fmt, clippy (pedantic), tests and the coding rules on every push.
 name: check
 on:
   push:
@@ -7,10 +7,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: "${{ github.workflow }}-${{ github.ref }}"
-  cancel-in-progress: true
-
 jobs:
   check:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@ea99e99a8f0876514ae523845b00d5862ce50c3f
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@1784dac791d64527ac885ef7167a63de67a3558a
+    # with:
+    #   working-directory: "."
+    #   apt-packages: "libssl-dev"

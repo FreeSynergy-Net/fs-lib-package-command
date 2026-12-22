@@ -3,8 +3,8 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use fs_interfaces::module::{Applied, Connection, Refusal};
-use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, Keyed};
+use fs_kernel_interfaces::module::{Applied, Connection, Refusal};
+use fs_kernel_interfaces::object::{ARG_DIGEST, ARG_VERSION, Keyed};
 use fs_kernel_signing::Digest;
 
 use super::Report;

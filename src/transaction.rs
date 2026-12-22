@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use fs_interfaces::module::{Context, Refusal};
-use fs_interfaces::object::Command;
+use fs_kernel_interfaces::module::{Context, Refusal};
+use fs_kernel_interfaces::object::Command;
 use fs_kernel_signing::Staged;
 
 use crate::refusal::refusal;

@@ -1,8 +1,8 @@
 //! Pattern: Facade - ONE object that takes transactions as the rules see it: they note, commit and look at what is left.
 
-use fs_interfaces::module::{Applied, Connection, Context, Refusal};
-use fs_interfaces::object::{ARG_DIGEST, ARG_TRANSACTION, ARG_VERSION};
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::{Applied, Connection, Context, Refusal};
+use fs_kernel_interfaces::object::{ARG_DIGEST, ARG_TRANSACTION, ARG_VERSION};
 use fs_kernel_signing::Digest;
 
 use super::Subject;

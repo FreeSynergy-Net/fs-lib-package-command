@@ -1,8 +1,8 @@
 //! Pattern: Template Method - the rules of a transaction, run against every [`Collecting`] object
 //! ([`transaction_conformance`]).
 
-use fs_interfaces::module::{Applied, Connection, Refusal};
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::module::{Applied, Connection, Refusal};
+use fs_kernel_interfaces::object::Keyed;
 
 use super::Report;
 use super::collecting::{Case, Make, NAMES, WIDE, commit, fact, note, nothing, state};

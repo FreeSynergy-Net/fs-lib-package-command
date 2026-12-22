@@ -1,8 +1,8 @@
 //! Pattern: Template Method - the steps ONE format fills ([`Packages`]); the rules around them are in this crate.
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::Presence;
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::Presence;
 use fs_kernel_signing::{Stage, Staged};
 
 use crate::{Launch, Running, Transactions};

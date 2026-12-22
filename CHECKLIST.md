@@ -6,7 +6,7 @@ What is left to complete THIS repo (see the central checklist for items that cha
 - [ ] Say which 0.7.0 problem kind each refusal word maps to (`failed` 502, `refused`, `cancelled` are still own words beside the contract's kind list).
 - [ ] 2026-12-15 Bound the stderr text in `failed()` (maximum length) and decide who may see it (caller only, or also the log).
 - [ ] 21.12. Bounded error output · Bound the stderr text returned by failed() and decide who may see it
-- [ ] 21.12. Development pin by revision · The package command library is a development pin by revision, not served by the registry; the system program library stays at an old revision
+- [x] 23.12. Development pin by revision · The package command library is a development pin by revision, not served by the registry; the system program library stays at an old revision
 - [ ] 21.12. Files over 200 lines · Five files in the package command library are over the soft 200-line limit (warnings only)
 - [ ] 21.12. Gate after the install job change · New head, CI, land row, then repeat the fresh container check of starter, tasks and the open app, then the tag row
 - [ ] 21.12. Install job tests · Tests: send then drop connection at once and install with one commit; connection ending between notes and commit does not stop the job; stop from a second connection before commit changes nothing; another connection of same person cannot commit into the job

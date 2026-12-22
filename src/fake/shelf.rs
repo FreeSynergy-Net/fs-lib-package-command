@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::object::Keyed;
 use fs_kernel_signing::{
     CheckedName, Digest, Fingerprint, Purpose, Stage, Staged, Verified, Verifier, VerifyError,
     VerifyRequest,

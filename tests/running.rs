@@ -4,12 +4,12 @@
 mod common;
 
 use common::Bench;
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::Stamped;
-use fs_interfaces::owner::fake::sample;
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_interfaces::owner::fake::sample;
+use fs_kernel_types::Utc;
 use fs_lib_package_command::fake::command;
 use fs_lib_package_command::{Running, run, serves};
-use fs_types::Utc;
 
 fn ask(name: &str) -> Stamped {
     let caller = Caller::Connection {

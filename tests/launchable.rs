@@ -6,12 +6,12 @@ mod common;
 use std::path::Path;
 
 use common::Bench;
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::sample;
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::{Command, Stamped};
+use fs_kernel_interfaces::owner::fake::sample;
+use fs_kernel_types::Utc;
 use fs_lib_package_command::fake::command;
 use fs_lib_package_command::{Launch, run, serves};
-use fs_types::Utc;
 
 fn stamp(command: Command) -> Stamped {
     let caller = Caller::Connection {

@@ -1,6 +1,6 @@
 # fs-lib-package-command
 
-What a package command of the os contract (`fs_interfaces::object::os`) means, and the rules that hold around it. Every package format uses it; it knows no format, starts no program and touches no file.
+What a package command of the os contract (`fs_kernel_interfaces::object::os`) means, and the rules that hold around it. Every package format uses it; it knows no format, starts no program and touches no file.
 
 A format implements `Packages` and hands its commands to `run` (`serves` says which keys these are).
 

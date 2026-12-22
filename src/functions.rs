@@ -1,7 +1,7 @@
 //! Pattern: Command - one object per command key ([`Function`]); a new one is a new object in [`FUNCTIONS`].
 
-use fs_interfaces::module::{Applied, Context, Refusal};
-use fs_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence, Stamped};
+use fs_kernel_interfaces::module::{Applied, Context, Refusal};
+use fs_kernel_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence, Stamped};
 
 use crate::refusal::{not_restored, refusal};
 use crate::transaction::Item;

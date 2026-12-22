@@ -1,7 +1,7 @@
 //! Pattern: Test Double - how the pretended system changes.
 
-use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::Version;
+use fs_kernel_interfaces::module::Refusal;
 use fs_lib_package_command::{State, failed};
 
 use super::World;

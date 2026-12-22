@@ -2,10 +2,12 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use fs_interfaces::module::{Actor, Applied, Caller, Connection, Context, Refusal};
-use fs_interfaces::object::{ARG_DIGEST, ARG_VERSION, CheckedName, Command, CommandKey, KindName};
-use fs_interfaces::owner::fake::sample;
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::{Actor, Applied, Caller, Connection, Context, Refusal};
+use fs_kernel_interfaces::object::{
+    ARG_DIGEST, ARG_VERSION, CheckedName, Command, CommandKey, KindName,
+};
+use fs_kernel_interfaces::owner::fake::sample;
 use fs_kernel_signing::Stage;
 
 use super::Subject;

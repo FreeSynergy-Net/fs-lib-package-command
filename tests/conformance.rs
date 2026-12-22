@@ -3,8 +3,8 @@
 mod common;
 
 use common::Bench;
-use fs_interfaces::module::Refusal;
 use fs_kernel_catalogs::software::{PackageName, Version};
+use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_signing::{Digest, Stage};
 use fs_lib_package_command::fake::{Subject, conformance, transaction_conformance};
 use fs_lib_package_command::{Order, Packages, State};
