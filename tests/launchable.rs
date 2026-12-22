@@ -29,13 +29,21 @@ fn answer(bench: &Bench) -> String {
         .text
 }
 
+/// An absolute path of the platform the test runs on (a `/usr/...` path is not absolute on Windows).
+const ABS: &str = if cfg!(windows) {
+    r"C:\usr\bin\fs-tasks"
+} else {
+    "/usr/bin/fs-tasks"
+};
+
 #[test]
 fn an_absolute_clean_path_makes_a_launch_nothing_else_does() {
-    assert!(Launch::of(Path::new("/usr/bin/fs-tasks")).is_some());
+    assert!(Launch::of(Path::new(ABS)).is_some());
     for bad in [
         "fs-tasks",
         "bin/fs-tasks",
         "/usr/../bin/fs-tasks",
+        r"C:\usr\..\bin\fs-tasks",
         "/usr/./bin/x",
         "/usr/bin/a\nb",
         "",
@@ -49,14 +57,14 @@ fn the_command_names_what_the_system_found_or_none() {
     assert!(serves("package.launchable"));
     let bench = Bench::new();
     assert_eq!(answer(&bench), "none");
-    bench.system.0.lock().unwrap().launch = Launch::of(Path::new("/usr/bin/fs-tasks"));
-    assert_eq!(answer(&bench), "launch /usr/bin/fs-tasks");
+    bench.system.0.lock().unwrap().launch = Launch::of(Path::new(ABS));
+    assert_eq!(answer(&bench), format!("launch {ABS}"));
 }
 
 #[test]
 fn a_system_that_cannot_be_asked_answers_none_never_a_guess_and_the_question_takes_no_argument() {
     let bench = Bench::new();
-    bench.system.0.lock().unwrap().launch = Launch::of(Path::new("/usr/bin/fs-tasks"));
+    bench.system.0.lock().unwrap().launch = Launch::of(Path::new(ABS));
     bench.system.0.lock().unwrap().mute = true;
     assert_eq!(answer(&bench), "none");
     let with = command("Question", "package.launchable")

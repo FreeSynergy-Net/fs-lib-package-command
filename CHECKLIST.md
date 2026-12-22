@@ -19,3 +19,5 @@ What is left to complete THIS repo (see the central checklist for items that cha
 - [ ] 21.12. Transaction lock duty: caller must hold the locks of every package in a transaction · the commit command does not name the packages, so the caller must lock them all during the commit
 - [ ] 21.12. Write that fails halfway is not proven · a write that fails halfway relies on tempfile's drop and is untested; only an unusable folder is tested
 - [ ] 21.12. Create the new library repos fs-lib-package-command and fs-lib-system-program with a basic setup (32 decided); only system-program has a main commit so far, and the release signing rules wait until the first tag · proposed repo: fs-lib-package-command, fs-lib-system-program
+- [ ] 23.12. The lock still holds the old name fs-types 0.2.1 beside fs-kernel-types through a dependency; it goes when that dependency switches (advisor 3)
+- [ ] 23.12. Re-pin the CI callers to the current reviewed fs-tool-release in the next push (advisor 1)
