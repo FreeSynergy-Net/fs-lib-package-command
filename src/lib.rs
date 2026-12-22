@@ -18,6 +18,7 @@ mod packages;
 mod refusal;
 mod running;
 mod transaction;
+pub mod windows_name;
 
 #[cfg(feature = "fake")]
 pub mod fake;

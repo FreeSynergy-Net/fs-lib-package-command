@@ -3,6 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::windows_name::parts_are_plain;
+
 /// The executable the system found among the files of an installed package. Only an absolute path makes one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Launch(PathBuf);
@@ -18,9 +20,12 @@ impl Launch {
         if text.starts_with(std::path::is_separator) {
             parts.next();
         }
+        let parts: Vec<&str> = parts.collect();
         let plain = path.is_absolute()
             && !text.chars().any(char::is_control)
-            && parts.all(|part| !part.is_empty() && part != "." && part != "..");
+            && parts.iter().all(|part| !part.is_empty() && *part != "." && *part != "..")
+            // what Windows does to a part before it looks at it (trailing dot or space, `:`, device names); nothing of it on Unix
+            && (!cfg!(windows) || parts_are_plain(parts.iter().copied()));
         plain.then(|| Self(path.to_owned()))
     }
 
