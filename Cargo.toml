@@ -15,13 +15,13 @@ fake = ["fs-kernel-interfaces/fake"]
 
 [dependencies]
 # The contract crates, from the registry (all at the same version: one copy of each in the graph).
-fs-kernel-interfaces = { version = "0.8", registry = "freesynergy" }
-fs-kernel-catalogs = { version = "0.8", registry = "freesynergy" }
-fs-kernel-signing = { version = "0.8", registry = "freesynergy", features = ["measure"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
+fs-kernel-catalogs = { version = "0.8.6", registry = "freesynergy" }
+fs-kernel-signing = { version = "0.8.6", registry = "freesynergy", features = ["measure"] }
 
 [dev-dependencies]
 # The crate itself with the test equipment, so `cargo test` always runs the conformance rules.
 fs-lib-package-command = { path = ".", features = ["fake"] }
-fs-kernel-interfaces = { version = "0.8", registry = "freesynergy", features = ["conformance", "fake"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["conformance", "fake"] }
 # for the stamp of a test command (same pin as fs-kernel-interfaces)
-fs-kernel-types = { version = "0.2", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }

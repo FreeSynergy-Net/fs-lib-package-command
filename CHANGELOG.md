@@ -2,6 +2,12 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## Unreleased
+
+### English
+
+- Changed (breaking, pre-V1 working version, only lightly tested, may change): minimums raised to the latest 0.8 patch line: fs-kernel-interfaces, fs-kernel-catalogs and fs-kernel-signing 0.8.6, fs-kernel-types 0.2.5 (lock refreshed).
+
 ## 0.3.0
 
 ### English
