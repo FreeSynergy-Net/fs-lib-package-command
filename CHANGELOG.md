@@ -4,6 +4,8 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ## Unreleased
 
+- Changed (behaviour; AI-assisted by Claude Sonnet 5.5): in the detail of a `failed` refusal a line break or tab becomes one space (two stderr lines no longer run together) and U+2028 and U+2029 are removed with the other direction and zero-width marks.
+
 ## 0.4.0
 
 ### English
