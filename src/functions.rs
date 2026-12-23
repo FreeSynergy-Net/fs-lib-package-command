@@ -5,7 +5,7 @@ use fs_kernel_interfaces::object::{ARG_VERSION, Command, PACKAGE_STATE, Presence
 
 use crate::refusal::{not_restored, refusal};
 use crate::transaction::Item;
-use crate::{Launch, Packages, Running, State, Transactions, commit, door};
+use crate::{Launch, Origin, Packages, Running, State, Transactions, commit, door};
 
 fn done(name: &str, text: &str) -> Applied {
     let mut done = Applied::default();
@@ -144,6 +144,23 @@ impl Function for Use {
     }
 }
 
+/// `package.origin`: where the installed package came from. It changes nothing and takes only the package, with no right beyond
+/// `package.state`'s (same door); what cannot be asked, or a format that says nothing, answers `unknown`, never a guess.
+struct Whence;
+
+impl Function for Whence {
+    fn key(&self) -> &'static str {
+        "package.origin"
+    }
+
+    fn run(&self, on: &dyn Packages, _: &Context, command: &Command) -> Result<Applied, Refusal> {
+        let name = door::package(command)?;
+        door::only(command, &[])?;
+        let found = on.origin(&name).unwrap_or(Origin::Unknown);
+        Ok(done(name.as_str(), &found.reply()))
+    }
+}
+
 /// `package.launchable`: the program of the package a person may start (`launch <path>`), or `none`. It changes nothing and takes only
 /// the package; a system that cannot be asked answers `none`, never a guess.
 struct Find;
@@ -198,6 +215,7 @@ const FUNCTIONS: &[&dyn Function] = &[
     &Ask,
     &Use,
     &Find,
+    &Whence,
 ];
 
 fn function(key: &str) -> Option<&'static dyn Function> {

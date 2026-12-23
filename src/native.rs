@@ -10,7 +10,7 @@ use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_signing::Stage;
 
 use crate::refusal::{cancelled, failed, not_restored, refusal};
-use crate::{Bounds, Launch, Order, Packages, Running, State, Transactions};
+use crate::{Bounds, Launch, Order, Origin, Packages, Running, State, Transactions};
 
 /// Pattern: Strategy - one format whose packages the system keeps.
 pub trait SystemFormat: Send + Sync {
@@ -42,6 +42,14 @@ pub trait SystemFormat: Send + Sync {
     /// The system cannot be asked.
     fn running(&self, _name: &PackageName) -> Result<Running, Refusal> {
         Ok(Running::Unknown)
+    }
+
+    /// Where the installed package `name` came from; the default cannot say.
+    ///
+    /// # Errors
+    /// The system cannot be asked.
+    fn origin(&self, _name: &PackageName) -> Result<Origin, Refusal> {
+        Ok(Origin::Unknown)
     }
 
     /// The program of the installed package `name` a person may start; the default finds none.
@@ -185,6 +193,10 @@ impl<F: SystemFormat> Packages for Native<F> {
 
     fn running(&self, name: &PackageName) -> Result<Running, Refusal> {
         self.format.running(name)
+    }
+
+    fn origin(&self, name: &PackageName) -> Result<Origin, Refusal> {
+        self.format.origin(name)
     }
 
     fn launchable(&self, name: &PackageName) -> Result<Option<Launch>, Refusal> {

@@ -3,6 +3,7 @@
 
 mod collecting;
 mod meanwhile;
+mod origin_rules;
 mod rules;
 mod run;
 mod sender;
@@ -10,6 +11,7 @@ mod several;
 mod shelf;
 
 pub use collecting::Collecting;
+pub use origin_rules::{OriginCase, check_package_origin};
 pub use rules::{Report, Subject, conformance};
 pub use run::command;
 pub use several::transaction_conformance;

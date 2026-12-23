@@ -5,7 +5,7 @@ use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_interfaces::object::Presence;
 use fs_kernel_signing::{Stage, Staged};
 
-use crate::{Launch, Running, Transactions};
+use crate::{Launch, Origin, Running, Transactions};
 
 /// What is there under a package name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +87,15 @@ pub trait Packages: Send + Sync {
     /// It cannot be asked.
     fn running(&self, _name: &PackageName) -> Result<Running, Refusal> {
         Ok(Running::Unknown)
+    }
+
+    /// Where the installed package `name` came from (`package.origin`). A format that cannot say answers [`Origin::Unknown`], which is
+    /// the default: an implementor that says nothing never matches anything.
+    ///
+    /// # Errors
+    /// It cannot be asked.
+    fn origin(&self, _name: &PackageName) -> Result<Origin, Refusal> {
+        Ok(Origin::Unknown)
     }
 
     /// The program of the installed package `name` that a person may start, found by the system among the package's own files; `None`:

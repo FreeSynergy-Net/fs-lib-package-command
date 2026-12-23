@@ -15,7 +15,8 @@ use fs_kernel_signing::{Digest, Stage, Staged};
 use fs_kernel_types::Utc;
 use fs_lib_package_command::fake::{Collecting, Shelf, Subject, command};
 use fs_lib_package_command::{
-    Bounds, Launch, Native, Packages, Prepared, Running, State, SystemFormat, Together, failed, run,
+    Bounds, Launch, Native, Origin, Packages, Prepared, Running, State, SystemFormat, Together,
+    failed, run,
 };
 
 /// What the pretended system has and does. The bytes of a pretended package are `name|version`.
@@ -44,6 +45,8 @@ pub struct World {
     pub mute: bool,
     /// What the system says to "does a program of the package run": `None` says nothing (the format's default).
     pub running: Option<Running>,
+    /// Where a package came from, by name (`None`: cannot be asked); a name not here: nothing said.
+    pub origins: BTreeMap<String, Option<Origin>>,
     /// The program the system finds for a package; `None`: none.
     pub launch: Option<Launch>,
     /// The system cannot be asked any more after the next install.
@@ -126,6 +129,13 @@ impl SystemFormat for Pretend {
             return Err(failed("mute"));
         }
         Ok(world.launch.clone())
+    }
+
+    fn origin(&self, name: &PackageName) -> Result<Origin, Refusal> {
+        let world = self.0.lock().unwrap();
+        let said = world.origins.get(name.as_str());
+        let said = said.map_or(Some(Origin::Unknown), Clone::clone);
+        said.filter(|_| !world.mute).ok_or_else(|| failed("mute"))
     }
 
     fn running(&self, _: &PackageName) -> Result<Running, Refusal> {
