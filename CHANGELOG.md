@@ -2,8 +2,11 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
-## Unreleased
+## 0.5.0
 
+### English
+
+- 0.5.0 (breaking, pre-V1 working version, only lightly tested, may change): minimums raised to the 0.9 contract line, the one wave with the os layer: fs-kernel-interfaces and fs-kernel-catalogs 0.9.0, fs-kernel-signing 0.8.7, fs-kernel-types 0.2.6. The feature `fake` now also needs `fs-kernel-way` 0.15.1 (feature `fake`), because `Caller::Connection` holds the one `fs_kernel_way::Caller` and a test makes one with `Caller::made_up`; the fake stage and the tests changed in that shape only (no logic change). Consumers: fs-os-rpm (same wave), fs-os-deb, fs-module-packages. AI help: written with Claude (Sonnet 5.5).
 - Changed (behaviour; AI-assisted by Claude Sonnet 5.5): in the detail of a `failed` refusal a line break or tab becomes one space (two stderr lines no longer run together) and U+2028 and U+2029 are removed with the other direction and zero-width marks.
 
 ## 0.4.0

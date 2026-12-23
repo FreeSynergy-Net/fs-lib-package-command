@@ -44,10 +44,7 @@ impl OsBackend for Backend {
 }
 
 fn ask(command: Command) -> Stamped {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let who = Context::from_connection(caller, Actor::Person, sample());
     command.stamped_by_connection(who, Utc::from_millis(0))
 }

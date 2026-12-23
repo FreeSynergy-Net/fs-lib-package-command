@@ -12,10 +12,7 @@ use fs_lib_package_command::fake::command;
 use fs_lib_package_command::{Running, run, serves};
 
 fn ask(name: &str) -> Stamped {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let who = Context::from_connection(caller, Actor::Person, sample());
     command("Question", "package.running")
         .on(name)
@@ -53,10 +50,7 @@ fn the_question_changes_nothing_and_takes_no_argument() {
     let world = bench.system.0.lock().unwrap();
     assert_eq!((world.installs, world.removes), (0, 0));
     drop(world);
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let who = Context::from_connection(caller, Actor::Person, sample());
     let with = command("Question", "package.running")
         .on("tasks")

@@ -14,10 +14,7 @@ use fs_lib_package_command::fake::command;
 use fs_lib_package_command::{Launch, run, serves};
 
 fn stamp(command: Command) -> Stamped {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let who = Context::from_connection(caller, Actor::Person, sample());
     command.stamped_by_connection(who, Utc::from_millis(0))
 }
