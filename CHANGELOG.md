@@ -4,8 +4,11 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ## Unreleased
 
+## 0.4.0
+
 ### English
 
+- 0.4.0 (breaking, pre-V1 working version, only lightly tested, may change): minimums raised to the 0.8 line (see below) and the command `package.origin`.
 - Added (additive, pre-V1 working version, only lightly tested, may change): the command `package.origin` (served by [`serves`], read, same door and no right beyond `package.state`'s) and `Origin` (`Unknown` or `Known { signatures, repo }`): where an installed package came from. `signatures` holds EVERY signature the system reads (`SignatureClaim::KeyId` of 16 lower-case hex digits, or `SignatureClaim::Fingerprint` of 40 or 64); `repo` is a hint (`RepoId`) that never decides. The ids are newtypes checked at the edge. `Origin::signed_by(&Fingerprint)` is the one rule: a key id names the signer only when it equals the LAST 16 digits of the signer's full fingerprint, a fingerprint only in full, and ANY signature may name it; Unknown and a repository alone never match. The answer text is `unknown` or `known key:<id> fingerprint:<hex> repo:<id>` (`Origin::reply`, `Origin::from_reply`; text that does not parse is Unknown). `Packages::origin` and `SystemFormat::origin` default to Unknown, so no existing format changes; a system that cannot be asked also answers `unknown`. Honest limit: a signature id read from an installed package is an unverified claim; it only selects which packages may be OFFERED an update, the update's own signed fetch and verify stays the security. Kit: `fake::check_package_origin` (rows PO1 to PO6: has key, has repo, unreadable and says-nothing are unknown, argument refused). AI help: written with Claude (Sonnet 5.5).
 
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): minimums raised to the latest 0.8 patch line: fs-kernel-interfaces, fs-kernel-catalogs and fs-kernel-signing 0.8.6, fs-kernel-types 0.2.5 (lock refreshed).
