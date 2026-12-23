@@ -4,8 +4,8 @@ What is left to complete THIS repo (see the central checklist for items that cha
 
 - [x] 2026-12-15 Port to the 0.7.0 contracts (`Refusal`, `Command`, `Staged`, `Fingerprint`, `Purpose`).
 - [ ] Say which 0.7.0 problem kind each refusal word maps to (`failed` 502, `refused`, `cancelled` are still own words beside the contract's kind list).
-- [ ] 2026-12-15 Bound the stderr text in `failed()` (maximum length) and decide who may see it (caller only, or also the log).
-- [ ] 21.12. Bounded error output · Bound the stderr text returned by failed() and decide who may see it
+- [x] 2026-12-15 Bound the stderr text in `failed()` (maximum length) and decide who may see it (caller only, or also the log). (done 23.12.: `failed()` cuts the detail at 256 bytes; the refusal goes to the caller only)
+- [x] 21.12. Bounded error output · Bound the stderr text returned by failed() and decide who may see it (done 23.12.: `failed()` cuts the detail at 256 bytes; the refusal goes to the caller only)
 - [x] 23.12. Development pin by revision · The package command library is a development pin by revision, not served by the registry; the system program library stays at an old revision
 - [ ] 21.12. Files over 200 lines · Five files in the package command library are over the soft 200-line limit (warnings only)
 - [ ] 21.12. Gate after the install job change · New head, CI, land row, then repeat the fresh container check of starter, tasks and the open app, then the tag row

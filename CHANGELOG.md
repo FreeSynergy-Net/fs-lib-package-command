@@ -8,6 +8,8 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): minimums raised to the latest 0.8 patch line: fs-kernel-interfaces, fs-kernel-catalogs and fs-kernel-signing 0.8.6, fs-kernel-types 0.2.5 (lock refreshed).
 
+- Changed (behaviour; AI-assisted by Claude Sonnet 5.5): the detail of a `failed` refusal is at most 256 bytes: a longer one is cut at a character border and ends in `...` (the whole text stays within the limit); control characters and direction/zero-width marks are removed first (foreign text must not steer the caller's screen or log). Added: `refusal::DETAIL_MAX` (public const, 256).
+
 ## 0.3.0
 
 ### English
