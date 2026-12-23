@@ -20,14 +20,19 @@ const CUT_MARK: &str = "...";
 
 /// Characters that reorder or hide text on a screen or in a log: the zero-width and direction marks, the embeddings and isolates, the Arabic letter mark and the byte order mark.
 fn hides(c: char) -> bool {
-    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{061C}' | '\u{FEFF}')
+    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{061C}' | '\u{FEFF}' | '\u{2028}' | '\u{2029}')
 }
 
 /// The detail without control and direction characters (foreign text, e.g. the output of a tool, must not steer the caller's screen or log).
 fn plain(detail: &str) -> String {
     detail
         .chars()
-        .filter(|c| !c.is_control() && !hides(*c))
+        .filter_map(|c| match c {
+            // a line break or a tab only separates: one space keeps the words of two stderr lines apart
+            '\n' | '\r' | '\t' => Some(' '),
+            c if c.is_control() || hides(c) => None,
+            c => Some(c),
+        })
         .collect()
 }
 
@@ -86,15 +91,17 @@ mod tests {
         let clean = bounded(&dirty);
         assert!(!clean.chars().any(char::is_control), "{clean:?}");
         assert!(clean.len() <= DETAIL_MAX);
-        assert!(clean.starts_with("[2J[31mfailed"));
+        assert!(clean.starts_with("[2J[31mfailed "));
         assert!(clean.ends_with("..."));
     }
 
     #[test]
     fn control_and_direction_characters_are_stripped_before_the_cut() {
         assert_eq!(
-            bounded("a\u{1b}[31mb\nc\td\u{202E}e\u{200B}f\u{FEFF}g\u{2066}h\u{061C}"),
-            "a[31mbcdefgh"
+            bounded(
+                "a\u{1b}[31mb\nc\td\u{202E}e\u{200B}f\u{FEFF}g\u{2066}h\u{061C}\u{2028}i\u{2029}j"
+            ),
+            "a[31mb c defghij"
         );
         let long = format!("{}{}", "\u{202E}".repeat(300), "y".repeat(10));
         assert_eq!(bounded(&long), "y".repeat(10));
