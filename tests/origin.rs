@@ -170,7 +170,7 @@ fn newtypes_are_checked_at_the_edge() {
 #[test]
 fn a_key_id_names_the_signer_only_by_the_last_16_digits_and_a_fingerprint_only_in_full() {
     let signer = Fingerprint::parse(V4).unwrap();
-    assert_eq!(signer.key_id().as_str(), &V4[24..]);
+    assert_eq!(signer.key_id().unwrap().as_str(), &V4[24..]);
     let by_id = Origin::Known {
         signatures: vec![key("0123456789abcdef"), key("0123456789abcdef")],
         repo: None,
@@ -178,7 +178,7 @@ fn a_key_id_names_the_signer_only_by_the_last_16_digits_and_a_fingerprint_only_i
     // the FIRST 16 digits are not the key id of a version 4 key
     assert!(!by_id.signed_by(&signer));
     let last = Origin::Known {
-        signatures: vec![SignatureClaim::KeyId(signer.key_id())],
+        signatures: vec![SignatureClaim::KeyId(signer.key_id().unwrap())],
         repo: None,
     };
     assert!(last.signed_by(&signer));
@@ -193,7 +193,7 @@ fn a_key_id_names_the_signer_only_by_the_last_16_digits_and_a_fingerprint_only_i
     let several = Origin::Known {
         signatures: vec![
             key("ffffffffffffffff"),
-            SignatureClaim::KeyId(signer.key_id()),
+            SignatureClaim::KeyId(signer.key_id().unwrap()),
         ],
         repo: None,
     };
@@ -229,4 +229,28 @@ fn a_format_that_says_nothing_is_unknown() {
     let object = Native::new(Quiet, shelf as Arc<dyn Stage>);
     let text = run(&object, &ask(about("tasks"))).expect("answered").text;
     assert_eq!(text, "unknown");
+}
+
+#[test]
+fn a_version_6_fingerprint_has_no_key_id_and_matches_only_in_full() {
+    let signer = Fingerprint::parse(V6).unwrap();
+    assert!(signer.key_id().is_none());
+    // neither the last nor the first 16 digits name a version 6 signer
+    for id in [&V6[48..], &V6[..16]] {
+        let claim = Origin::Known {
+            signatures: vec![key(id)],
+            repo: None,
+        };
+        assert!(!claim.signed_by(&signer), "{id}");
+    }
+    let full = Origin::Known {
+        signatures: vec![SignatureClaim::Fingerprint(signer.clone())],
+        repo: None,
+    };
+    assert!(full.signed_by(&signer));
+    // a version 4 fingerprint gives the last 16
+    assert_eq!(
+        Fingerprint::parse(V4).unwrap().key_id().unwrap().as_str(),
+        &V4[24..]
+    );
 }

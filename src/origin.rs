@@ -56,10 +56,12 @@ impl Fingerprint {
         &self.0
     }
 
-    /// The 64-bit id the header of a version 4 signature names: the LAST 16 digits of the fingerprint.
+    /// The 64-bit id the header of a version 4 signature names: the LAST 16 digits of a 40-digit fingerprint. A 64-digit (version 6)
+    /// fingerprint has none here: by RFC 9580 its key id is the FIRST 64 bits, and a version 6 signer is matched only by the full
+    /// fingerprint, never by a short id.
     #[must_use]
-    pub fn key_id(&self) -> KeyId {
-        KeyId(self.0[self.0.len() - 16..].to_owned())
+    pub fn key_id(&self) -> Option<KeyId> {
+        (self.0.len() == 40).then(|| KeyId(self.0[24..].to_owned()))
     }
 }
 
@@ -102,11 +104,11 @@ pub enum SignatureClaim {
 }
 
 impl SignatureClaim {
-    /// Whether this claim names `signer`: a fingerprint must equal it in FULL; a key id only when it equals the last 16 digits of it.
+    /// Whether this claim names `signer`: a fingerprint must equal it in FULL; a key id only when the signer has a 40-digit fingerprint and it equals the last 16 digits of it (a version 6 signer matches only in full).
     #[must_use]
     pub fn names(&self, signer: &Fingerprint) -> bool {
         match self {
-            Self::KeyId(id) => *id == signer.key_id(),
+            Self::KeyId(id) => signer.key_id().as_ref() == Some(id),
             Self::Fingerprint(full) => full == signer,
         }
     }
